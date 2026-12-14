@@ -50,8 +50,9 @@ The Duo's Ethernet PHY is on solder pads 41 to 45. The parts for a jack, from
 the Akizuki catalog, are listed with the wiring in
 [milkv-duo-debian: docs/ethernet.md](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md):
 the pulse-transformer jack DIP kit [109374](https://akizukidenshi.com/catalog/g/g109374/)
-(it contains the conversion board, the jack RJLD-260YC1 and a pin header), and four
-5.1 ohm resistors, which are not in the kit.
+(it contains the conversion board and probably the jack RJLD-260YC1; check the
+package), a thin 1x14 pin header [104397](https://akizukidenshi.com/catalog/g/g104397/)
+(probably not in the kit), and four 5.1 ohm resistors (not in the kit).
 
 ## Phase 2 option (not built)
 
