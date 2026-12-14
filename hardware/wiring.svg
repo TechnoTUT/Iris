@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" font-family="Helvetica, Arial, sans-serif" font-size="14">
   <title>dmx-gateway: Milk-V Duo to DMX512 output</title>
-  <desc>Duo header pins 36, 3 and 6 go to a 3.3 V RS-485 transceiver; its outputs go to a 5-pin XLR with a TVS diode and an optional termination resistor.</desc>
+  <desc>Duo header pins 40, 3 and 6 go to an LTC485CN8 RS-485 transceiver; its outputs go to a 5-pin XLR with a TVS diode and an optional termination resistor.</desc>
   <defs>
     <marker id="dot" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="3" fill="#222"/></marker>
   </defs>
@@ -12,34 +12,34 @@
   <text x="145" y="86" text-anchor="middle" font-weight="bold">Milk-V Duo (CV1800B)</text>
   <text x="145" y="104" text-anchor="middle" font-size="12" fill="#555">2x20 header, 3.3 V logic</text>
   <g font-size="13">
-    <text x="48" y="150">pin 36  3V3(OUT)</text>
+    <text x="48" y="150">pin 40  VBUS(5V)</text>
     <text x="48" y="205">pin 3   GND</text>
     <text x="48" y="260">pin 6   GP4  UART2_TX</text>
     <text x="48" y="315">pin 7   GP5  UART2_RX</text>
     <text x="48" y="370">pin 14  GP10 (GPIO)</text>
-    <text x="48" y="425">pin 40  VBUS(5V)</text>
+    
   </g>
   <g font-size="11" fill="#555">
     <text x="48" y="318" dy="14">not used (spare for RDM)</text>
     <text x="48" y="373" dy="14">optional DE/RE control (JP1)</text>
-    <text x="48" y="428" dy="14">only for an isolated module</text>
+    
   </g>
 
   <!-- Transceiver -->
   <rect x="400" y="110" width="210" height="300" rx="8" fill="#fff7e6" stroke="#543"/>
-  <text x="505" y="136" text-anchor="middle" font-weight="bold">RS-485 transceiver</text>
-  <text x="505" y="154" text-anchor="middle" font-size="12" fill="#555">3.3 V part: SN65HVD75, THVD1450, MAX3485</text>
+  <text x="505" y="136" text-anchor="middle" font-weight="bold">LTC485CN8 (DIP8)</text>
+  <text x="505" y="154" text-anchor="middle" font-size="12" fill="#555">5 V part, 3.3 V inputs are fine</text>
   <g font-size="13">
-    <text x="414" y="195">VCC</text>
-    <text x="414" y="240">GND</text>
-    <text x="414" y="285">DI</text>
-    <text x="414" y="330">DE and /RE</text>
-    <text x="414" y="375">RO</text>
-    <text x="596" y="195" text-anchor="end">OUT+</text>
-    <text x="596" y="260" text-anchor="end">OUT-</text>
+    <text x="414" y="195">8  VCC</text>
+    <text x="414" y="240">5  GND</text>
+    <text x="414" y="285">4  DI</text>
+    <text x="414" y="330">3 DE + 2 /RE</text>
+    <text x="414" y="375">1  RO</text>
+    <text x="596" y="195" text-anchor="end">6  A (OUT+)</text>
+    <text x="596" y="260" text-anchor="end">7  B (OUT-)</text>
   </g>
   <text x="596" y="213" text-anchor="end" font-size="11" fill="#555">high when DI = 1</text>
-  <text x="414" y="393" font-size="11" fill="#555">unconnected (transmit only)</text>
+  <text x="414" y="393" font-size="11" fill="#555">leave open (5 V output)</text>
 
   <!-- Duo to transceiver wires -->
   <g stroke="#222" stroke-width="2" fill="none">
@@ -55,7 +55,7 @@
   </g>
   <rect x="302" y="302" width="40" height="46" fill="#fff" stroke="#222"/>
   <text x="322" y="320" text-anchor="middle" font-size="12" font-weight="bold">JP1</text>
-  <text x="322" y="336" text-anchor="middle" font-size="10">3V3 | GP10</text>
+  <text x="322" y="336" text-anchor="middle" font-size="10">VCC | GP10</text>
   
   <!-- Protection and termination -->
   <g stroke="#222" stroke-width="2" fill="none">
@@ -105,6 +105,6 @@
   <text x="46" y="502" font-weight="bold">Notes</text>
   <text x="46" y="520" font-size="12">1. If the fixtures stay dark, swap the wires on XLR pins 2 and 3 (reversed polarity does no harm).</text>
   <text x="46" y="538" font-size="12">2. Put the 120 ohm resistor (JP2) in only when this is the last device on the line; otherwise use a terminator on the last fixture.</text>
-  <text x="46" y="556" font-size="12">3. With an isolated module, power its field side from the module itself and take 3V3 (pin 36) for its logic side only.</text>
-  <text x="46" y="574" font-size="12">4. JP1 = 3V3: the driver is always on (default, transmit only). JP1 = GP10: software direction control, for RDM later.</text>
+  <text x="46" y="556" font-size="12">3. The LTC485 needs 4.75 to 5.25 V: take VCC from VBUS (pin 40), not 3V3. Put 0.1 uF between pins 8 and 5, close to the IC.</text>
+  <text x="46" y="574" font-size="12">4. JP1 = VCC: the driver is always on (default, transmit only). JP1 = GP10: software direction control, for RDM later.</text>
 </svg>

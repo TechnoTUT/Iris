@@ -16,7 +16,7 @@ dmxctl / any Art-Net software ──UDP 6454──▶ Duo: artnet2dmx ──UART
 | Part | State |
 |---|---|
 | `artnet2dmx` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
-| Wiring, bill of materials | Designed from datasheet knowledge; **not built or tested**. Check the datasheets before you buy parts. |
+| Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
 | UART2 and pin mux on the Duo | Registers and function numbers checked on a board; the device tree change is **not done yet**. |
 | DMX timing on real hardware | **Not measured.** The Duo's UART clock cannot make 250000 baud exactly; see [docs/design.md](docs/design.md#baud-rate). |
 

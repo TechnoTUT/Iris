@@ -90,13 +90,14 @@ Both will be added here once they are tested on a board.
 
 ## Network
 
-The 64MB Duo has no Ethernet. Options:
+The Duo has no Ethernet jack, but the CV1800B's Ethernet PHY is brought out on
+five solder pads (41 to 45). Options:
 
 | Option | How | State |
 |---|---|---|
+| Ethernet jack on the pads | An RJ45 jack with a built-in transformer on the Duo's Ethernet pads. Wiring and parts for the Akizuki jack kit are in [milkv-duo-debian: docs/ethernet.md](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md). | The image has the driver and a DHCP client; **not yet tested on hardware.** |
 | USB network | The Duo's USB-C port is a USB NCM device (`192.168.42.1`). The lighting software runs on the computer the Duo is plugged into and sends Art-Net to the Duo. | Works in the image. The Duo then replaces a USB-DMX interface and appears as an Art-Net node on that one link. |
-| W5500 SPI Ethernet | A W5500 module on SPI | Not in the image; needs SPI and driver support. |
-| Another board | Duo 256M or Duo S (Ethernet) | Same software. |
+| Another board | Duo 256M or Duo S (jack on the board) | Same software. |
 
 ## Art-Net details
 
