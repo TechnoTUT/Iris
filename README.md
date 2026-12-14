@@ -1,0 +1,83 @@
+# dmx-gateway
+
+An Art-Net to DMX512 gateway for the [Milk-V Duo](https://milkv.io/duo) (64MB,
+CV1800B). It receives Art-Net over the network and drives a DMX512 line
+through an RS-485 transmitter on a UART. It is meant for
+[The Utopia Tone](https://network.technotut.net/) lighting rig, next to
+[dmxctl](https://github.com/TechnoTUT/dmxctl) (which sends Art-Net) and
+[dmxsim](https://github.com/TechnoTUT/dmxsim) (which receives it in a simulator).
+
+```
+dmxctl / any Art-Net software ──UDP 6454──▶ Duo: artnet2dmx ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
+```
+
+## Status
+
+| Part | State |
+|---|---|
+| `artnet2dmx` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
+| Wiring, bill of materials | Designed from datasheet knowledge; **not built or tested**. Check the datasheets before you buy parts. |
+| UART2 and pin mux on the Duo | Registers and function numbers checked on a board; the device tree change is **not done yet**. |
+| DMX timing on real hardware | **Not measured.** The Duo's UART clock cannot make 250000 baud exactly; see [docs/design.md](docs/design.md#baud-rate). |
+
+So this is a design plus working software, not a finished product. The first
+real test (logic analyzer on the UART) decides how much more is needed.
+
+## Documents
+
+| | |
+|---|---|
+| [docs/design.md](docs/design.md) | Architecture, DMX timing, the baud-rate problem, pin mux, test plan |
+| [docs/wiring.md](docs/wiring.md) | Wiring table, checks, safety. Diagram: [hardware/wiring.svg](hardware/wiring.svg) |
+| [docs/bom.md](docs/bom.md) | Parts list, isolated option, test equipment |
+
+## Build and test
+
+On a Linux computer:
+
+```sh
+make          # builds ./artnet2dmx
+make test     # runs the tests (needs python3)
+```
+
+For the Duo (riscv64, static), use a cross compiler such as Debian's
+`gcc-riscv64-linux-gnu` with `libc6-dev-riscv64-cross`:
+
+```sh
+make riscv64  # builds ./artnet2dmx-riscv64
+```
+
+Put the binary on the Duo (the image from
+[milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) runs Dropbear,
+which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/artnet2dmx' < artnet2dmx-riscv64`).
+
+## Use
+
+```sh
+artnet2dmx -d /dev/ttyS2 -u 0 -R 50 -t 5
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `-d DEV` | UART that drives the transmitter | `/dev/ttyS2` |
+| `-u N` | Art-Net Port-Address (0 to 32767) | 0 |
+| `-r HZ` | frame rate, 1 to 44 | 40 |
+| `-c N` | channels per frame, 24 to 512 | 512 |
+| `-B US`, `-M US` | break and mark-after-break, in us (at least 88 and 8) | 120, 16 |
+| `-b` | make the break with a slow `0x00` byte | off |
+| `-t SEC` | send zeros after SEC seconds without Art-Net | hold the last frame |
+| `-R PRIO` | SCHED_FIFO priority | normal scheduling |
+| `-p PORT` | UDP port | 6454 |
+| `-n NAME` | name in ArtPollReply | `dmx-gateway` |
+| `-v` | log packets | off |
+
+On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
+in [systemd/artnet2dmx.service](systemd/artnet2dmx.service).
+
+## Not implemented
+
+sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

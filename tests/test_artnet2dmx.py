@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Functional tests for artnet2dmx, using a pseudo terminal as the UART.
+
+The program runs with -b (break made by a 0x00 byte at a slow baud rate), so a
+frame on the pty reads: 0x00 (break), 0x00 (start code), then the channels.
+Break and mark timing cannot be checked on a pty; that needs a logic analyzer
+on real hardware (see docs/design.md).
+"""
+import os
+import select
+import socket
+import struct
+import subprocess
+import sys
+import time
+import unittest
+
+BIN = os.path.join(os.path.dirname(__file__), "..", "artnet2dmx")
+HDR = b"Art-Net\x00"
+
+
+def artdmx(universe, data, seq=1):
+    return (HDR + struct.pack("<H", 0x5000) + struct.pack(">H", 14)
+            + bytes([seq, 0]) + struct.pack("<H", universe) + struct.pack(">H", len(data)) + data)
+
+
+def artpoll():
+    return HDR + struct.pack("<H", 0x2000) + struct.pack(">H", 14) + bytes([0, 0])
+
+
+class Gateway:
+    def __init__(self, universe=0, extra=(), channels=24):
+        self.master, slave = os.openpty()
+        self.port = 16454 + os.getpid() % 1000
+        args = [BIN, "-d", os.ttyname(slave), "-u", str(universe), "-b", "-c", str(channels),
+                "-p", str(self.port)] + list(extra)
+        self.proc = subprocess.Popen(args, stderr=subprocess.DEVNULL)
+        os.close(slave)
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.bind(("127.0.0.1", 0))
+        self.sock.settimeout(1.0)
+        self.buf = b""
+        time.sleep(0.3)
+
+    def send(self, payload):
+        self.sock.sendto(payload, ("127.0.0.1", self.port))
+
+    def read_for(self, seconds):
+        end = time.time() + seconds
+        while time.time() < end:
+            r, _, _ = select.select([self.master], [], [], 0.05)
+            if r:
+                try:
+                    self.buf += os.read(self.master, 4096)
+                except OSError:  # EIO: the slave side is closed and the buffer is empty
+                    return
+
+    def frames(self, channels=24):
+        """Split the byte stream into frames: 0x00 break, 0x00 start code, data."""
+        size = 2 + channels
+        out, data = [], self.buf
+        i = 0
+        while i + size <= len(data):
+            out.append(data[i + 2:i + size])
+            i += size
+        return out
+
+    def close(self):
+        self.proc.terminate()
+        self.proc.wait(timeout=5)
+        os.close(self.master)
+        self.sock.close()
+
+
+class Tests(unittest.TestCase):
+    def test_frame_carries_artdmx_data(self):
+        g = Gateway()
+        try:
+            data = bytes(range(1, 11))
+            g.send(artdmx(0, data))
+            g.read_for(0.5)
+            g.buf = b""
+            g.read_for(0.5)
+            frames = g.frames()
+            self.assertTrue(frames, "no frames on the UART")
+            self.assertEqual(frames[-1][:10], data)
+            self.assertEqual(frames[-1][10:], bytes(14), "channels beyond the packet must be zero")
+        finally:
+            g.close()
+
+    def test_other_universe_is_ignored(self):
+        g = Gateway(universe=3)
+        try:
+            g.send(artdmx(0, b"\xff" * 24))
+            g.read_for(0.4)
+            g.buf = b""
+            g.read_for(0.4)
+            frames = g.frames()
+            self.assertTrue(frames)
+            self.assertEqual(frames[-1], bytes(24))
+            g.send(artdmx(3, b"\x7f" * 24))
+            g.read_for(0.3)
+            g.buf = b""
+            g.read_for(0.4)
+            self.assertEqual(g.frames()[-1], b"\x7f" * 24)
+        finally:
+            g.close()
+
+    def test_frame_rate(self):
+        g = Gateway(extra=["-r", "20"])
+        try:
+            g.read_for(0.3)
+            g.buf = b""
+            g.read_for(2.0)
+            n = len(g.frames())
+            self.assertTrue(36 <= n <= 44, f"{n} frames in 2 s at 20 Hz")
+        finally:
+            g.close()
+
+    def test_timeout_blackout(self):
+        g = Gateway(extra=["-t", "1"])
+        try:
+            g.send(artdmx(0, b"\xaa" * 24))
+            g.read_for(0.5)
+            g.buf = b""
+            g.read_for(0.4)
+            self.assertEqual(g.frames()[-1], b"\xaa" * 24)
+            g.read_for(1.6)
+            g.buf = b""
+            g.read_for(0.4)
+            self.assertEqual(g.frames()[-1], bytes(24))
+        finally:
+            g.close()
+
+    def test_blackout_on_exit(self):
+        g = Gateway()
+        try:
+            g.send(artdmx(0, b"\x55" * 24))
+            g.read_for(0.5)
+            g.buf = b""
+            g.proc.terminate()
+            g.proc.wait(timeout=5)
+            g.read_for(0.3)
+            self.assertEqual(g.frames()[-1], bytes(24))
+        finally:
+            os.close(g.master)
+            g.sock.close()
+
+    def test_poll_reply(self):
+        g = Gateway(universe=0x0123, extra=["-n", "stage-left"])
+        try:
+            g.send(artpoll())
+            r = g.sock.recv(1024)
+            self.assertEqual(len(r), 239)
+            self.assertEqual(r[:8], HDR)
+            self.assertEqual(struct.unpack("<H", r[8:10])[0], 0x2100)
+            self.assertEqual(struct.unpack("<H", r[14:16])[0], g.port)
+            self.assertEqual(r[26:36], b"stage-left")
+            self.assertEqual((r[18], r[19], r[190]), (0x01, 0x2, 0x3))
+            self.assertEqual(r[174], 0x80)
+        finally:
+            g.close()
+
+    def test_rejects_bad_options(self):
+        self.assertEqual(subprocess.run([BIN, "-r", "100"], capture_output=True).returncode, 2)
+        self.assertEqual(subprocess.run([BIN, "-B", "50"], capture_output=True).returncode, 2)
+
+
+if __name__ == "__main__":
+    sys.exit(unittest.main(verbosity=2))
