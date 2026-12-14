@@ -49,7 +49,7 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
 
 - **DMX:** the circuit of [wiring.md](wiring.md): VBUS to U1 VCC, GP4 (UART2 TX)
   to DI, JP1 chooses always-on or GP10 for DE and /RE, A and B to a 3-pole
-  screw terminal (GND, D-, D+) that is wired to a panel XLR-5. SM712 and a
+  screw terminal (GND, D-, D+) that is wired to a panel XLR-3. SM712 and a
   switchable 120 ohm termination.
 - **Ethernet:** J2 to four 5.1 ohm resistors to the RJLD-260YC1 jack. The jack
   already carries the transformer, the common-mode termination and the
@@ -79,7 +79,7 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
 1. Capture the design in KiCad (symbols, footprints, ERC), then route it and
    run DRC. No EDA tool was available when this draft was made.
 2. Choose D1 and D2, or leave them off.
-3. Decide between the screw terminal and a PCB-mount XLR-5.
+3. Decide between the screw terminal and a PCB-mount XLR-3.
 4. Make the USB-C end of the Duo clear the board edge for the plug.
 5. Decide whether to add an isolated RS-485 stage for live events.
 6. Check Ethernet on a breadboarded or wired jack first. If the PHY does not

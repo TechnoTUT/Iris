@@ -19,8 +19,9 @@ The parts are listed in [bom.md](bom.md).
 | TVS SM712 pin 1, 2, 3 | OUT+, OUT-, GND | Optional protection. |
 | 120 ohm resistor (JP2) | across OUT+ and OUT- | Only when this is the last device on the line. |
 
-Duo pin 7 (GP5, UART2 RX) is free for a later RDM receiver. XLR pins 4 and 5
-stay unconnected (the second data pair is not used).
+Duo pin 7 (GP5, UART2 RX) is free for a later RDM receiver. The output is a
+3-pin XLR (pin 1 GND, pin 2 Data-, pin 3 Data+); a 5-pin connector would leave
+pins 4 and 5 unconnected.
 
 ## Checks before you connect a fixture
 

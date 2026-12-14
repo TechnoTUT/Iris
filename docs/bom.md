@@ -15,7 +15,7 @@ because they change; the quantities are for one gateway.
 | 5 | 1 | RS-485 transceiver **LTC485CN8#PBF** (DIP8), [Akizuki 102792](https://akizukidenshi.com/catalog/g/g102792/) | Chosen part. Its datasheet: VCC 4.75 to 5.25 V (so it runs from the Duo's VBUS pin, not 3V3), logic inputs DE, DI and /RE need only 2 V for high, so the Duo's 3.3 V outputs drive them directly. Data rate up to 2.5 Mbit/s, commercial temperature range (0 to 70 C). Transmit only, so RO is left open. |
 | 5a | 1 | 0.1 uF ceramic capacitor | Between VCC (pin 8) and GND (pin 5), close to the IC. |
 | 5b | 1 | 8-pin IC socket (optional) | |
-| 6 | 1 | XLR-5 **female** panel connector | DMX outputs are female, inputs male. Use XLR-3 female if your fixtures and cables are 3-pin. |
+| 6 | 1 | XLR-3 **female** chassis connector **MPJ-8004-3P**, [Akizuki 115761](https://akizukidenshi.com/catalog/g/g115761/) | DMX outputs are female, inputs male; 3-pin DMX: pin 1 GND, pin 2 Data-, pin 3 Data+. It is a right-angle panel connector with PCB pins: it needs a panel hole of 22 mm and two 3.2 mm screw holes 19.8 mm apart, and its solder pins are not on the 2.54 mm grid (wire it with short leads on perfboard). Pin numbers 1, 2, 3 and G (chassis) are marked on the part; see the datasheet linked from the Akizuki page. |
 | 7 | 1 | Perfboard or small PCB, and hook-up wire | Short wires; the signal is 250 kbit/s. |
 | 8 | 1 | Enclosure | Optional but recommended for events. |
 
