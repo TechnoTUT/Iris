@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<title>dmx-gateway carrier board, rev A schematic</title>
+<rect width="1200" height="760" fill="#fff"/>
+<text x="600" y="28" font-size="20" text-anchor="middle" fill="#000" font-weight="bold">dmx-gateway carrier board (rev A): schematic</text>
+<rect x="20" y="45" width="1160" height="305" rx="8" fill="none" stroke="#bbb"/>
+<text x="34" y="66" font-size="14" text-anchor="start" fill="#000" font-weight="bold">DMX512 output</text>
+<rect x="40" y="90" width="170" height="200" rx="6" fill="#fff" stroke="#345"/>
+<text x="125.0" y="108" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">J1  Milk-V Duo</text>
+<text x="125.0" y="123" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">pins used here</text>
+<text x="54" y="139" font-size="12" text-anchor="start" fill="#000" font-weight="normal">40  VBUS (5V)</text>
+<polyline points="210,135 232,135" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="135" r="3.5" fill="#222"/>
+<text x="238" y="139" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">VBUS</text>
+<text x="54" y="179" font-size="12" text-anchor="start" fill="#000" font-weight="normal">6   GP4 UART2_TX</text>
+<polyline points="210,175 232,175" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="175" r="3.5" fill="#222"/>
+<text x="238" y="179" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">DMX_TX</text>
+<text x="54" y="219" font-size="12" text-anchor="start" fill="#000" font-weight="normal">14  GP10</text>
+<polyline points="210,215 232,215" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="215" r="3.5" fill="#222"/>
+<text x="238" y="219" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">GP10</text>
+<text x="54" y="259" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3, 8, 13, 18, ...  GND</text>
+<polyline points="210,255 232,255" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="255" r="3.5" fill="#222"/>
+<polyline points="232,255 232,265" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="222,265 242,265" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="226,270 238,270" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="230,275 234,275" fill="none" stroke="#222" stroke-width="2"/>
+<text x="246" y="262" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">GND</text>
+<g transform="translate(100,0)">
+<rect x="290" y="130" width="110" height="130" rx="6" fill="#fff" stroke="#345"/>
+<text x="345.0" y="148" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">JP1</text>
+<text x="345.0" y="163" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">DE and /RE select</text>
+<text x="300" y="176" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1  VCC</text>
+<text x="300" y="214" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2  DE_RE</text>
+<text x="300" y="252" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3  GP10</text>
+<polyline points="290,172 262,172" fill="none" stroke="#222" stroke-width="2"/>
+<text x="258" y="176" font-size="12" text-anchor="end" fill="#a30" font-weight="bold">VBUS</text>
+<polyline points="290,248 262,248" fill="none" stroke="#222" stroke-width="2"/>
+<text x="258" y="252" font-size="12" text-anchor="end" fill="#a30" font-weight="bold">GP10</text>
+<polyline points="400,210 430,210" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="400" cy="210" r="3.5" fill="#222"/>
+<rect x="450" y="100" width="140" height="200" rx="6" fill="#fff" stroke="#345"/>
+<text x="520.0" y="118" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">U1  LTC485CN8</text>
+<text x="520.0" y="133" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">5 V part, TTL inputs</text>
+<text x="462" y="174" font-size="12" text-anchor="start" fill="#000" font-weight="normal">4  DI</text>
+<text x="462" y="214" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3  DE</text>
+<text x="462" y="239" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2  /RE</text>
+<text x="462" y="279" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1  RO</text>
+<text x="520" y="150" font-size="12" text-anchor="middle" fill="#000" font-weight="normal">8  VCC</text>
+<text x="520" y="292" font-size="12" text-anchor="middle" fill="#000" font-weight="normal">5  GND</text>
+<text x="578" y="174" font-size="12" text-anchor="end" fill="#000" font-weight="normal">6  A</text>
+<text x="578" y="239" font-size="12" text-anchor="end" fill="#000" font-weight="normal">7  B</text>
+<polyline points="450,170 430,170" fill="none" stroke="#222" stroke-width="2"/>
+<text x="426" y="174" font-size="12" text-anchor="end" fill="#a30" font-weight="bold">DMX_TX</text>
+<polyline points="450,210 430,210" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="450,235 430,235" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="430,210 430,235" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="430" cy="210" r="3.5" fill="#222"/>
+<polyline points="520,100 520,86" fill="none" stroke="#222" stroke-width="2"/>
+<text x="520" y="80" font-size="12" text-anchor="middle" fill="#a30" font-weight="bold">VBUS</text>
+<polyline points="520,300 520,306" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="520,306 520,316" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="510,316 530,316" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="514,321 526,321" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="518,326 522,326" fill="none" stroke="#222" stroke-width="2"/>
+<text x="462" y="326" font-size="1" text-anchor="start" fill="#000" font-weight="normal"></text>
+<text x="606" y="288" font-size="11" text-anchor="start" fill="#555" font-weight="normal">RO: leave open (5 V output)</text>
+<polyline points="590,170 900,170" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="590" cy="170" r="3.5" fill="#222"/>
+<text x="605" y="164" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">DMX_A</text>
+<polyline points="590,235 900,235" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="590" cy="235" r="3.5" fill="#222"/>
+<text x="605" y="229" font-size="12" text-anchor="start" fill="#a30" font-weight="bold">DMX_B</text>
+<rect x="636" y="185" width="70" height="35" rx="5" fill="#fff" stroke="#222"/>
+<text x="671" y="206" font-size="11" text-anchor="middle" fill="#000" font-weight="normal">D3  SM712</text>
+<polyline points="671,170 671,185" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="671" cy="170" r="3.5" fill="#222"/>
+<polyline points="671,220 671,235" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="671" cy="235" r="3.5" fill="#222"/>
+<polyline points="706,202 722,202" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="722,202 722,212" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="712,212 732,212" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="716,217 728,217" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="720,222 724,222" fill="none" stroke="#222" stroke-width="2"/>
+<text x="736" y="206" font-size="10" text-anchor="start" fill="#555" font-weight="normal">pin 3 to GND</text>
+<polyline points="800,170 800,184" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="800" cy="170" r="3.5" fill="#222"/>
+<rect x="792" y="184" width="16" height="30" fill="#fff" stroke="#222"/>
+<text x="816" y="203" font-size="11" text-anchor="start" fill="#333" font-weight="normal">R5  120 ohm</text>
+<polyline points="800,214 800,218" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="784" y="218" width="32" height="14" fill="#fff" stroke="#222"/>
+<text x="824" y="229" font-size="11" text-anchor="start" fill="#333" font-weight="normal">JP2</text>
+<polyline points="800,232 800,235" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="800" cy="235" r="3.5" fill="#222"/>
+<rect x="900" y="120" width="160" height="180" rx="6" fill="#fff" stroke="#345"/>
+<text x="980.0" y="138" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">J4  to XLR-5</text>
+<text x="980.0" y="153" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">3-pole screw terminal</text>
+<text x="912" y="174" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3   D+   (XLR 3)</text>
+<text x="912" y="239" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2   D-   (XLR 2)</text>
+<text x="912" y="274" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1   GND (XLR 1)</text>
+<polyline points="900,270 880,270" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="880,270 880,280" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="870,280 890,280" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="874,285 886,285" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="878,290 882,290" fill="none" stroke="#222" stroke-width="2"/>
+</g>
+<text x="40" y="332" font-size="11" text-anchor="start" fill="#555" font-weight="normal">C1 (0.1 uF) and C2 (10 uF, optional) sit between VBUS and GND next to U1. JP1 closed on 1-2: driver always on; on 2-3: GP10 decides.</text>
+<rect x="20" y="355" width="1160" height="385" rx="8" fill="none" stroke="#bbb"/>
+<text x="34" y="376" font-size="14" text-anchor="start" fill="#000" font-weight="bold">Ethernet: Duo pads 41 to 45 to the RJ45 jack with transformer</text>
+<rect x="40" y="400" width="170" height="230" rx="6" fill="#fff" stroke="#345"/>
+<text x="125.0" y="418" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">J2  to Duo ETH holes</text>
+<text x="125.0" y="433" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">1x5 female header</text>
+<text x="54" y="444" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1  RXN  (pad 45)</text>
+<polyline points="210,440 250,440" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="440" r="3.5" fill="#222"/>
+<text x="54" y="489" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2  RXP  (pad 44)</text>
+<polyline points="210,485 250,485" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="485" r="3.5" fill="#222"/>
+<text x="54" y="534" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3  GND  (pad 43)</text>
+<polyline points="210,530 250,530" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="530" r="3.5" fill="#222"/>
+<text x="54" y="579" font-size="12" text-anchor="start" fill="#000" font-weight="normal">4  TXN  (pad 42)</text>
+<polyline points="210,575 250,575" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="575" r="3.5" fill="#222"/>
+<text x="54" y="624" font-size="12" text-anchor="start" fill="#000" font-weight="normal">5  TXP  (pad 41)</text>
+<polyline points="210,620 250,620" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="210" cy="620" r="3.5" fill="#222"/>
+<polyline points="250,440 264,440" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="320,440 334,440" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="264" y="432" width="56" height="16" fill="#fff" stroke="#222"/>
+<text x="292.0" y="427" font-size="11" text-anchor="middle" fill="#333" font-weight="normal">R4  5.1 ohm</text>
+<polyline points="334,440 560,440" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="334" cy="440" r="3.5" fill="#222"/>
+<polyline points="250,485 264,485" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="320,485 334,485" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="264" y="477" width="56" height="16" fill="#fff" stroke="#222"/>
+<text x="292.0" y="472" font-size="11" text-anchor="middle" fill="#333" font-weight="normal">R3  5.1 ohm</text>
+<polyline points="334,485 560,485" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="334" cy="485" r="3.5" fill="#222"/>
+<polyline points="250,575 264,575" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="320,575 334,575" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="264" y="567" width="56" height="16" fill="#fff" stroke="#222"/>
+<text x="292.0" y="562" font-size="11" text-anchor="middle" fill="#333" font-weight="normal">R2  5.1 ohm</text>
+<polyline points="334,575 560,575" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="334" cy="575" r="3.5" fill="#222"/>
+<polyline points="250,620 264,620" fill="none" stroke="#222" stroke-width="2"/>
+<polyline points="320,620 334,620" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="264" y="612" width="56" height="16" fill="#fff" stroke="#222"/>
+<text x="292.0" y="607" font-size="11" text-anchor="middle" fill="#333" font-weight="normal">R1  5.1 ohm</text>
+<polyline points="334,620 560,620" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="334" cy="620" r="3.5" fill="#222"/>
+<polyline points="250,530 560,530" fill="none" stroke="#222" stroke-width="2"/>
+<circle cx="250" cy="530" r="3.5" fill="#222"/>
+<rect x="430" y="448" width="110" height="30" rx="5" fill="#fff" stroke="#999" stroke-dasharray="5 4"/>
+<text x="485" y="467" font-size="10" text-anchor="middle" fill="#555" font-weight="normal">D2 (DNP): RD+ to RD-</text>
+<rect x="430" y="583" width="110" height="30" rx="5" fill="#fff" stroke="#999" stroke-dasharray="5 4"/>
+<text x="485" y="602" font-size="10" text-anchor="middle" fill="#555" font-weight="normal">D1 (DNP): TD+ to TD-</text>
+<rect x="560" y="400" width="230" height="260" rx="6" fill="#fff" stroke="#345"/>
+<text x="675.0" y="418" font-size="13" text-anchor="middle" fill="#000" font-weight="bold">J3  RJLD-260YC1</text>
+<text x="675.0" y="433" font-size="11" text-anchor="middle" fill="#555" font-weight="normal">RJ45, 10/100, transformer + termination</text>
+<text x="574" y="444" font-size="12" text-anchor="start" fill="#000" font-weight="normal">6  RD-</text>
+<text x="574" y="489" font-size="12" text-anchor="start" fill="#000" font-weight="normal">3  RD+</text>
+<text x="574" y="534" font-size="12" text-anchor="start" fill="#000" font-weight="normal">8  GND (chassis)</text>
+<text x="574" y="579" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2  TD-</text>
+<text x="574" y="624" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1  TD+</text>
+<text x="574" y="650" font-size="11" text-anchor="start" fill="#555" font-weight="normal">4 TD-TCT, 5 RD-TCT, 7: leave open</text>
+<text x="800" y="470" font-size="11" text-anchor="start" fill="#555" font-weight="normal">LED pins 9 to 12:</text>
+<text x="800" y="486" font-size="11" text-anchor="start" fill="#555" font-weight="normal">not used in rev A</text>
+<text x="800" y="520" font-size="11" text-anchor="start" fill="#555" font-weight="normal">shield to GND</text>
+<text x="260" y="404" font-size="1" text-anchor="start" fill="#000" font-weight="normal"></text>
+<text x="850" y="600" font-size="11" text-anchor="start" fill="#555" font-weight="normal">RD = receive pair</text>
+<text x="850" y="616" font-size="11" text-anchor="start" fill="#555" font-weight="normal">TD = transmit pair</text>
+<text x="40" y="690" font-size="11" text-anchor="start" fill="#555" font-weight="normal">Net labels: EPHY_RXN, EPHY_RXP, EPHY_TXN, EPHY_TXP on the Duo side; RD_N, RD_P, TD_N, TD_P on the jack side (see netlist.csv).</text>
+<text x="40" y="708" font-size="11" text-anchor="start" fill="#555" font-weight="normal">Keep each pair short and equal in length. R1 to R4 sit close to J2. Pad numbers 41 to 45 are the Duo datasheet numbering.</text>
+</svg>

@@ -1,0 +1,15 @@
+ref,qty,value,part,footprint,source,notes
+J1,2,1x20 female header,2.54 mm socket strip (two pieces),THT 2.54 mm rows 17.78 mm apart,generic,Socket for the Duo's two pin rows. The Duo must have pin headers soldered in.
+J2,1,1x5 female header,2.54 mm socket,THT 2.54 mm,generic,Takes a 1x5 male header soldered into the Duo's five Ethernet holes. Same x/y as those holes.
+J3,1,RJLD-260YC1,RJ45 jack with built-in transformer (10/100),manufacturer footprint (datasheet page 2),Akizuki 129472,Mount directly; the Akizuki DIP board is not needed on this PCB.
+R1 R2 R3 R4,4,5.1 ohm 1/4 W,carbon film resistor,THT axial 10.2 mm,generic,Akizuki does not list 5.1 ohm; 4.7 ohm (125047) is the nearest in stock.
+U1,1,LTC485CN8#PBF,RS-485 transceiver,DIP-8,Akizuki 102792,VCC 4.75 to 5.25 V. A DIP-8 socket is optional.
+C1,1,0.1 uF,ceramic capacitor,THT 5.08 mm,generic,Close to U1 pins 8 and 5.
+C2,1,10 uF 16 V,electrolytic capacitor,THT radial 2.5 mm,generic,Optional bulk capacitor on VBUS.
+R5,1,120 ohm 1/4 W,carbon film resistor,THT axial 10.2 mm,generic,Line termination; in the circuit only when JP2 is closed.
+D3,1,SM712,TVS array for RS-485 (-7 V to +12 V),SOT-23,generic,Optional. Pin 1 to A, pin 2 to B, pin 3 to GND.
+D1 D2,2,low-capacitance TVS (DNP),footprint to be chosen,TBD,generic,Optional. The Duo datasheet's reference design marks these NC. Do not use an SM712 here: it is far too capacitive for 100 Mbit/s.
+J4,1,3-pole screw terminal 5.08 mm,GND / D- / D+ to a panel XLR,THT 5.08 mm,generic,Pin 1 GND (XLR 1), pin 2 D- (XLR 2), pin 3 D+ (XLR 3).
+JP1,1,1x3 header + jumper,DE and /RE select,THT 2.54 mm,generic,1-2: always transmit (VCC). 2-3: GP10 controls direction.
+JP2,1,1x2 header + jumper,termination enable,THT 2.54 mm,generic,Closed: R5 across A and B.
+MH1 MH2 MH3 MH4,4,M3 mounting hole,3.2 mm drill,,generic,

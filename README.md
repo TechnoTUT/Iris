@@ -30,6 +30,7 @@ real test (logic analyzer on the UART) decides how much more is needed.
 | [docs/design.md](docs/design.md) | Architecture, DMX timing, the baud-rate problem, pin mux, test plan |
 | [docs/wiring.md](docs/wiring.md) | Wiring table, checks, safety. Diagram: [hardware/wiring.svg](hardware/wiring.svg) |
 | [docs/bom.md](docs/bom.md) | Parts list, isolated option, test equipment |
+| [docs/pcb.md](docs/pcb.md) | Carrier board rev A (draft): schematic, netlist, BOM, placement |
 
 ## Build and test
 

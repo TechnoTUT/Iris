@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 850" width="920" height="850" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<title>dmx-gateway carrier board, rev A placement (to scale, 10 px per mm)</title>
+<rect width="920" height="850" fill="#fff"/>
+<text x="460.0" y="24.0" font-size="16" text-anchor="middle" fill="#000" font-weight="bold">dmx-gateway carrier board (rev A): placement, top view, 84 x 68 mm</text>
+<rect x="40.0" y="40.0" width="840.0" height="680.0" rx="12" fill="#e8f3e8" stroke="#264" stroke-width="2.5"/>
+<circle cx="75.0" cy="75.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
+<circle cx="845.0" cy="75.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
+<circle cx="75.0" cy="685.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
+<circle cx="845.0" cy="685.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
+<text x="75.0" y="714.0" font-size="9" text-anchor="middle" fill="#264" font-weight="normal">M3</text>
+<line x1="40" y1="34" x2="40" y2="40" stroke="#666"/>
+<line x1="140" y1="34" x2="140" y2="40" stroke="#666"/>
+<line x1="240" y1="34" x2="240" y2="40" stroke="#666"/>
+<line x1="340" y1="34" x2="340" y2="40" stroke="#666"/>
+<line x1="440" y1="34" x2="440" y2="40" stroke="#666"/>
+<line x1="540" y1="34" x2="540" y2="40" stroke="#666"/>
+<line x1="640" y1="34" x2="640" y2="40" stroke="#666"/>
+<line x1="740" y1="34" x2="740" y2="40" stroke="#666"/>
+<line x1="840" y1="34" x2="840" y2="40" stroke="#666"/>
+<rect x="100.0" y="100.0" width="210.0" height="510.0" rx="0" fill="#eef4ff" stroke="#345" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="205.0" y="133.0" font-size="13" text-anchor="middle" fill="#345" font-weight="bold">Milk-V Duo</text>
+<text x="205.0" y="156.0" font-size="9" text-anchor="middle" fill="#345" font-weight="normal">(on 2 x 20 sockets, 21 x 51 mm)</text>
+<text x="205.0" y="109.0" font-size="9" text-anchor="middle" fill="#345" font-weight="normal">USB-C end</text>
+<text x="205.0" y="562.0" font-size="9" text-anchor="middle" fill="#345" font-weight="normal">Ethernet hole end</text>
+<circle cx="116.1" cy="113.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="113.6" r="8.0" fill="#fc6" stroke="#a60" stroke-width="1.2"/>
+<text x="281.9" y="117.1" font-size="8" text-anchor="end" fill="#a30" font-weight="normal">40 VBUS</text>
+<circle cx="116.1" cy="139.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="139.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="164.4" r="8.0" fill="#fc6" stroke="#a60" stroke-width="1.2"/>
+<text x="128.1" y="167.9" font-size="8" text-anchor="start" fill="#a30" font-weight="normal">3 GND</text>
+<circle cx="293.9" cy="164.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="189.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="189.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="215.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="215.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="240.6" r="8.0" fill="#fc6" stroke="#a60" stroke-width="1.2"/>
+<text x="128.1" y="244.1" font-size="8" text-anchor="start" fill="#a30" font-weight="normal">6 GP4 TX</text>
+<circle cx="293.9" cy="240.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="266.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="266.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="291.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="291.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="316.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="316.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="342.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="342.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="367.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="367.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="393.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="393.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="418.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="418.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="443.8" r="8.0" fill="#fc6" stroke="#a60" stroke-width="1.2"/>
+<text x="128.1" y="447.3" font-size="8" text-anchor="start" fill="#a30" font-weight="normal">14 GP10</text>
+<circle cx="293.9" cy="443.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="469.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="469.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="494.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="494.6" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="520.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="520.0" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="545.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="545.4" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="570.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="570.8" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="116.1" cy="596.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<circle cx="293.9" cy="596.2" r="8.0" fill="#fff" stroke="#555" stroke-width="1.2"/>
+<text x="116.1" y="103.6" font-size="8" text-anchor="middle" fill="#666" font-weight="normal">1</text>
+<text x="293.9" y="103.6" font-size="8" text-anchor="middle" fill="#666" font-weight="normal">40</text>
+<text x="116.1" y="617.2" font-size="8" text-anchor="middle" fill="#666" font-weight="normal">20</text>
+<text x="293.9" y="617.2" font-size="8" text-anchor="middle" fill="#666" font-weight="normal">21</text>
+<circle cx="154.2" cy="594.0" r="8.0" fill="#cfe8ff" stroke="#06c" stroke-width="1.2"/>
+<text x="154.2" y="582.0" font-size="7" text-anchor="middle" fill="#06c" font-weight="normal">TXP</text>
+<circle cx="179.6" cy="594.0" r="8.0" fill="#cfe8ff" stroke="#06c" stroke-width="1.2"/>
+<text x="179.6" y="582.0" font-size="7" text-anchor="middle" fill="#06c" font-weight="normal">TXN</text>
+<circle cx="205.0" cy="594.0" r="8.0" fill="#cfe8ff" stroke="#06c" stroke-width="1.2"/>
+<text x="205.0" y="582.0" font-size="7" text-anchor="middle" fill="#06c" font-weight="normal">GND</text>
+<circle cx="230.4" cy="594.0" r="8.0" fill="#cfe8ff" stroke="#06c" stroke-width="1.2"/>
+<text x="230.4" y="582.0" font-size="7" text-anchor="middle" fill="#06c" font-weight="normal">RXP</text>
+<circle cx="255.8" cy="594.0" r="8.0" fill="#cfe8ff" stroke="#06c" stroke-width="1.2"/>
+<text x="255.8" y="582.0" font-size="7" text-anchor="middle" fill="#06c" font-weight="normal">RXN</text>
+<text x="205.0" y="628.0" font-size="8" text-anchor="middle" fill="#06c" font-weight="normal">J2: 5 Ethernet holes, 2.54 mm pitch</text>
+<rect x="115.0" y="636.0" width="102.0" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="166.0" y="653.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">R1 5.1</text>
+<rect x="232.0" y="636.0" width="102.0" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="283.0" y="653.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">R2 5.1</text>
+<rect x="115.0" y="674.0" width="102.0" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="166.0" y="691.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">R3 5.1</text>
+<rect x="232.0" y="674.0" width="102.0" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="283.0" y="691.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">R4 5.1</text>
+<rect x="666.5" y="460.0" width="213.5" height="159.0" rx="0" fill="#fff7e6" stroke="#a50" stroke-width="2"/>
+<text x="773.2" y="525.0" font-size="11" text-anchor="middle" fill="#000" font-weight="bold">J3 RJLD-260YC1</text>
+<text x="773.2" y="550.0" font-size="9" text-anchor="middle" fill="#555" font-weight="normal">RJ45 jack, plug side</text>
+<text x="773.2" y="570.0" font-size="9" text-anchor="middle" fill="#555" font-weight="normal">faces the board edge</text>
+<line x1="877" y1="460" x2="877" y2="619.0" stroke="#a50" stroke-width="4"/>
+<rect x="645.0" y="440.0" width="235.0" height="200.0" rx="0" fill="none" stroke="#a50" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="647.0" y="432.0" font-size="8" text-anchor="start" fill="#a50" font-weight="normal">keep-out: no parts, no other signals</text>
+<rect x="434.0" y="154.0" width="58.0" height="100.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="463.0" y="276.0" font-size="9" text-anchor="middle" fill="#000" font-weight="bold">U1 LTC485CN8</text>
+<circle cx="425.0" cy="160.0" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="501.2" cy="160.0" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="425.0" cy="185.4" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="501.2" cy="185.4" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="425.0" cy="210.8" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="501.2" cy="210.8" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="425.0" cy="236.2" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="501.2" cy="236.2" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="413.0" y="164.0" font-size="7" text-anchor="end" fill="#666" font-weight="normal">1</text>
+<text x="513.0" y="164.0" font-size="7" text-anchor="start" fill="#666" font-weight="normal">8</text>
+<rect x="535.0" y="154.0" width="50.8" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="560.0" y="171.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">C1</text>
+<circle cx="563.0" cy="220.0" r="25.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="563.0" y="223.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">C2</text>
+<rect x="348.0" y="150.0" width="25.4" height="76.2" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="361.0" y="142.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">JP1</text>
+<circle cx="360.7" cy="162.7" r="7.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="360.7" cy="188.1" r="7.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="360.7" cy="213.5" r="7.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="610.0" y="250.0" width="29.0" height="13.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="624.0" y="243.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">D3 SM712</text>
+<rect x="590.0" y="300.0" width="102.0" height="24.0" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="641.0" y="317.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">R5 120</text>
+<rect x="707.0" y="298.0" width="25.4" height="50.8" rx="0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="720.0" y="290.0" font-size="8" text-anchor="middle" fill="#000" font-weight="normal">JP2</text>
+<circle cx="719.7" cy="311.0" r="7.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<circle cx="719.7" cy="336.4" r="7.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="635.0" y="60.0" width="152.4" height="76.0" rx="0" fill="#fff" stroke="#222" stroke-width="2"/>
+<text x="711.0" y="82.0" font-size="9" text-anchor="middle" fill="#000" font-weight="bold">J4  to XLR-5</text>
+<circle cx="660.4" cy="112.0" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="660.4" y="100.0" font-size="7" text-anchor="middle" fill="#000" font-weight="normal">GND</text>
+<circle cx="711.2" cy="112.0" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="711.2" y="100.0" font-size="7" text-anchor="middle" fill="#000" font-weight="normal">D-</text>
+<circle cx="762.0" cy="112.0" r="8.0" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="762.0" y="100.0" font-size="7" text-anchor="middle" fill="#000" font-weight="normal">D+</text>
+<text x="40.0" y="748.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">Duo geometry comes from the Milk-V mechanical drawing (DUO-MB-BOTTOM.dxf); the two 2 x 20 rows are inferred from the pad outlines,</text>
+<text x="40.0" y="761.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">first hole 1.36 mm from the end edge; the five Ethernet holes lie 1.6 mm inside the end edge on the centre line.</text>
+<text x="40.0" y="774.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">Everything else is a concept placement for rev A: confirm sizes against the real parts before ordering the PCB.</text>
+<text x="40.0" y="787.0" font-size="10" text-anchor="start" fill="#333" font-weight="normal">Orange: Duo pins used. Blue: Ethernet holes (top view order TXP TXN GND RXP RXN, the mirror of the Duo bottom-view silkscreen).</text>
+</svg>
