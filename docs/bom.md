@@ -52,7 +52,7 @@ the Akizuki catalog, are listed with the wiring in
 the pulse-transformer jack DIP kit [109374](https://akizukidenshi.com/catalog/g/g109374/)
 (it contains the conversion board and probably the jack RJLD-260YC1; check the
 package), a thin 1x14 pin header [104397](https://akizukidenshi.com/catalog/g/g104397/)
-(probably not in the kit), and four 5.1 ohm resistors (not in the kit).
+(probably not in the kit), and four 1/4 W 5.1 ohm resistors (not in the kit). Akizuki does not list 5.1 ohm; the nearest in stock are 4.7 ohm ([125047](https://akizukidenshi.com/catalog/g/g125047/)) and 6.8 ohm ([114270](https://akizukidenshi.com/catalog/g/g114270/)), details in the linked document.
 
 ## Phase 2 option (not built)
 
