@@ -17,6 +17,7 @@ The parts are listed in [bom.md](bom.md).
 | LTC485 pin 6 (A): high when DI is high | XLR pin 3 (Data+) | |
 | LTC485 pin 7 (B): inverting | XLR pin 2 (Data-) | |
 | TVS SM712 pin 1, 2, 3 | OUT+, OUT-, GND | Optional protection. |
+| 2 x TVS P4KE6.8CA (instead of the SM712) | OUT+ to GND, and OUT- to GND | Optional protection. Akizuki does not sell the SM712. Part 9a in [bom.md](bom.md); it clips a common-mode offset above about 6.5 V. |
 | 120 ohm resistor (JP2) | across OUT+ and OUT- | Only when this is the last device on the line. |
 
 Duo pin 7 (GP5, UART2 RX) is free for a later RDM receiver. The output is a
