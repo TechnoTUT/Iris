@@ -23,7 +23,8 @@ because they change; the quantities are for one gateway.
 
 | # | Qty | Part | Why / notes |
 |---|---|---|---|
-| 9 | 1 | TVS diode array **SM712** (SOT-23) | Clamps the RS-485 pair to its common-mode range (-7 V to +12 V) against ESD and surges from long cables. Pin 1 to OUT+, pin 2 to OUT-, pin 3 to GND. |
+| 9 | 1 | TVS diode array **SM712** (SOT-23) | Clamps the RS-485 pair to its common-mode range (-7 V to +12 V) against ESD and surges from long cables. Pin 1 to OUT+, pin 2 to OUT-, pin 3 to GND.  Akizuki does not sell it (a search for "SM712" on its site finds nothing); RS Components Japan does (Littelfuse SM712-02HTG, Semtech SM712.TCT). SOT-23 needs a breakout board on perfboard. |
+| 9a | 2 | TVS diode **P4KE6.8CA**, bidirectional, axial, [Akizuki 129631](https://akizukidenshi.com/catalog/g/g129631/) (instead of part 9) | One from OUT+ to GND and one from OUT- to GND, leads short, close to the XLR. Checked against the datasheets of the LTC485 and the P4KE series: clamp voltage 10.5 V at 40 A, below the LTC485's +-14 V limit on pins A and B. Do not use the 15 V part (P4KE15CA): it clamps above 20 V. The stand-off voltage is 5.8 V and it starts to conduct at 6.45 V, so it also clips a common-mode offset above about 6.5 V, which the SM712 (-7 V to +12 V) would pass. Leakage is up to 2 mA at 5.8 V (below that at the 5 V output level). Junction capacitance is only a graph (a few nF for the unidirectional part; the bidirectional one is lower, an assumption, not read from the datasheet): check the 250 kbit/s waveform with the TVS fitted. |
 | 10 | 1 | 120 ohm, 1/4 W resistor, and a 2-pin header or switch as JP2 | Line termination when the gateway is the last device. Otherwise use an XLR terminator plug on the last fixture. |
 | 11 | 1 | 3-pin header and a jumper as JP1 | Selects DE and /RE: VCC (always transmit) or GP10 (software control, needed later for RDM). |
 
