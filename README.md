@@ -22,7 +22,7 @@ dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART
 | `iris` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
 | Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
 | UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
-| DMX timing on real hardware | Measured on the UART pin: **4.16 % too fast** (260395 baud), because the Duo's UART clock cannot make 250000 baud; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |
+| DMX timing on real hardware | Measured on the UART pin: **250000 baud**, with the UART clock change of milkv-duo-debian; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |
 
 So this is a design plus working software, not a finished product. The first
 real test (logic analyzer on the UART) decides how much more is needed.

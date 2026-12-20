@@ -42,32 +42,18 @@ Use `-R 50` (SCHED_FIFO) to keep other processes from delaying the loop.
 
 ### Baud rate
 
-This is the first thing to measure on real hardware.
+The UARTs of the CV1800B run from the 25 MHz crystal by default. The 8250
+divisor for 250000 baud is then 6.25, which rounds to 6: measured on a board,
+3.840 us per bit, 260395 baud, **4.16 % too fast**.
 
-- The Duo's UART clock, read from the running board
-  (`/sys/class/tty/ttyS0/uartclk`), is **25 MHz**.
-- The 8250 divisor is `25 MHz / (16 x baud)`. For 250000 baud that is 6.25, which
-  rounds to 6: **260417 baud, 4.2 % too fast**. A divisor of 7 would be 10.7 % too slow.
-- The DMX512-A standard allows only a small deviation, and 4.2 % over an 11-bit
-  frame ends the last bit about half a bit early. Some receivers accept it; do
-  not rely on it.
-
-Ways out, in the order to try them:
-
-1. Check whether this UART has the DesignWare fractional divider (DLF register).
-   If it does, the kernel's `8250_dw` driver may already use it.
-2. Move the UART clock to a faster source. The mainline clock tree feeds all
-   UARTs from the `clk_cam0_200` bypass mux (25 MHz oscillator by default). With
-   a 100 MHz source the divisor for 250000 baud is exactly 25.
-3. Do the output on the small core (phase 2), where the UART is programmed
-   directly.
-
-Measured on a board (2026-12-20, GP4 before the transceiver, with an ESP32
-timing the edges to within 0.02 % in its own self check): the bit time is
-**3.840 us, 260395 baud, 4.16 % fast**, as calculated. The break was 307 to
-319 us and the mark after break 310 to 312 us (`-B 120 -M 16`, normal
-scheduling), both longer than asked for and within the minimums. A frame had
-513 slots. No DMX fixture has been tried with this rate.
+The milkv-duo-debian image feeds the UARTs from `disppll` / 9 = **132 MHz**
+instead (kernel patches `0016`, the clock, and `0017`, a fix to the clock
+driver's bypass mux without which the source does not change). The divisor is
+then exactly 33. Measured on a board (2026-12-20, GP4 before the transceiver,
+with an ESP32 whose self check is within 0.02 %): **4.000 us per bit, 250000
+baud**, 513 slots and no framing errors in 20 frames. The break was about 310 us
+(once 116 us) and the mark after break about 315 us (`-B 120 -M 16`, normal
+scheduling): within the minimums. No DMX fixture has been tried.
 
 ## Pins and the pin mux
 
