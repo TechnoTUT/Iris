@@ -95,4 +95,6 @@ Copyright (C) 2022-2024 by Embedded and Real-Time Systems Laboratory
 Copyright (C) 2015 by FUJI SOFT INCORPORATED, JAPAN
 ```
 
-No license has been chosen yet for the other files of this repository.
+The other files of this repository are under the MIT license
+([LICENSE](LICENSE)). It does not cover `duo/target/` or the `asp3_core`
+submodule.
