@@ -9,8 +9,10 @@ sends them on UART2 (header pin 6).
 Measured on a board (2026-12-20, pin 6, `tools/dmxprobe`): 40 frames/s, 4.000
 us per bit, 513 slots, break 122 to 124 us, mark after break 27 us (16 us
 asked), no framing errors; values sent as ArtDmx over USB appear on the pin and
-are zero after `iris` stops. **Not tried with the RS-485 transceiver or a
-fixture.** If `iris` is killed, the last frame keeps being sent.
+are zero after `iris` stops. The Rust `iris` was checked the same way: channel
+values, short packets, another universe, `-c`, `-t`, and zeros after it stops.
+**The output after the RS-485 transceiver is not measured, and no fixture is
+tried.** If `iris` is killed, the last frame keeps being sent.
 
 ## Build and run
 
