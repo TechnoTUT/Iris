@@ -57,10 +57,13 @@ trixie the `microchip-icicle-kit` machine printed nothing.
    The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
 4. DMX on UART2: `duo/dmx/build.sh` (`pattern` for a fixed test pattern).
-   Needs milkv-duo-debian built with `DMX_CORE=small`. Built, **not yet run on
-   the board**.
+   Needs milkv-duo-debian built with `DMX_CORE=small`. Measured on a board
+   (2026-12-20, header pin 6, `tools/dmxprobe`): 40 frames/s, 4.000 us per bit,
+   513 slots, break 122 to 124 us, mark after break 27 us (16 us asked), no
+   framing errors. Not tried with the RS-485 transceiver or a fixture.
 5. Shared memory with Linux: `iris -S /dev/mem` writes the channels at
-   0x83ffe000. Written, not yet run on the board.
+   0x83ffe000. Runs on the board: values sent as ArtDmx over USB appear on the
+   pin, and are zero after `iris` stops.
 
 ## Thanks to TOPPERS
 
