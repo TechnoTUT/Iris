@@ -1,0 +1,3 @@
+[submodule "asp3_core"]
+	path = asp3_core
+	url = https://github.com/toppers/asp3_core.git
