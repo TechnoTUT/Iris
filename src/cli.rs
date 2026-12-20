@@ -16,6 +16,7 @@ pub const USAGE: &str = "  -d DEV    UART that drives the RS-485 transmitter (de
   -t SEC    send zeros when no Art-Net arrives for SEC seconds (default: hold)
   -R PRIO   use SCHED_FIFO with this priority (1..99)
   -p PORT   UDP port (default 6454)
+  -w PORT   serve the HTTP API to read and change the settings (default: off)
   -n NAME   node short name in ArtPollReply (default Iris)
   -v        log to stderr
   -s FILE   keep what ArtAddress changes (universe, names) across restarts
@@ -46,6 +47,8 @@ pub struct Config {
     pub shm: Option<PathBuf>,
     /// Where changes made with ArtAddress are kept.
     pub state: Option<PathBuf>,
+    /// TCP port of the HTTP API.
+    pub web_port: Option<u16>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -97,10 +100,12 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
         verbose: false,
         shm: None,
         state: None,
+        web_port: None,
     };
     // Range checks wait until all options are read: the last one wins.
     let (mut universe, mut rate, mut channels) = (0, 40, 512);
     let (mut break_us, mut mab_us) = (120, 16);
+    let mut web = None;
 
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
@@ -120,7 +125,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                 b'v' => c.verbose = true,
                 b'h' => return Err(Error::Help),
                 b'd' | b'u' | b'r' | b'c' | b'B' | b'M' | b't' | b'R' | b'p' | b'n' | b'S'
-                | b's' => {
+                | b's' | b'w' => {
                     // The value is the rest of this argument, or the next one.
                     let value = if at < bytes.len() {
                         bytes[at..].to_vec()
@@ -142,6 +147,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                         b'R' => c.rt_priority = i32::try_from(n).unwrap_or(0),
                         b'p' => c.port = n as u16,
                         b'n' => c.name = value,
+                        b'w' => web = Some(n),
                         b's' => c.state = Some(PathBuf::from(OsString::from_vec(value))),
                         _ => c.shm = Some(PathBuf::from(OsString::from_vec(value))),
                     }
@@ -151,6 +157,9 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
         }
     }
     c.universe = in_range(universe, 0, 32767)? as u16;
+    c.web_port = web
+        .map(|n| in_range(n, 1, 65535).map(|n| n as u16))
+        .transpose()?;
     c.rate_hz = in_range(rate, 1, 44)?;
     let channels = in_range(channels, 24, 512)? as usize;
     c.channels = channels + channels % 2; // DMX512-A: keep the slot count even

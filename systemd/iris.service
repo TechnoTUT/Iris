@@ -5,9 +5,9 @@ After=network.target
 [Service]
 # For an image built with DMX_CORE=small; otherwise use -d /dev/ttyS2 instead
 # of -S /dev/mem. -t 5 goes dark 5 s after Art-Net stops. -u is the universe
-# until ArtAddress sets another, which is kept in the -s file.
+# until ArtAddress or the HTTP API (-w) sets another, kept in the -s file.
 StateDirectory=iris
-ExecStart=/usr/local/bin/iris -S /dev/mem -u 0 -R 50 -t 5 -s /var/lib/iris/state
+ExecStart=/usr/local/bin/iris -S /dev/mem -u 0 -R 50 -t 5 -s /var/lib/iris/state -w 80
 Restart=on-failure
 RestartSec=2
 
