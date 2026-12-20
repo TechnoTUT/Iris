@@ -16,7 +16,7 @@ flowchart LR
     ctl["dmxctl / any Art-Net software"]
     subgraph duo["Milk-V Duo"]
         iris["iris"]
-        core["small core (iris -S)"]
+        core["dmx-core (small core)"]
     end
     ctl -->|"Art-Net, UDP 6454"| iris
     iris -->|UART| rs485["RS-485"]
@@ -31,20 +31,23 @@ small core.
 
 ## Thanks to TOPPERS
 
-The [small core part](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
+[dmx-core](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
 real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
 the TOPPERS Project and to everyone who has worked on ASP3.
 
 ## Status
 
-As of 2026-12-20.
+As of 2026-12-21.
 
 | Part | State |
 |---|---|
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
+| Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
+| Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
+| Start at boot | Not set up: the image does not install or start `iris`. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
-| Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Off (no DMX being sent) not checked. |
+| Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). The LED itself seen lit during an Art-Net run (2026-12-21). Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
 
 ## Documents
@@ -120,7 +123,7 @@ in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
 
 sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
-## Small core
+## dmx-core
 
 [dmx-core/](dmx-core/README.md) sends the DMX frames from the Duo's small
 core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
