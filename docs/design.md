@@ -18,7 +18,7 @@ default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it.
 | Phase | What | State |
 |---|---|---|
 | 1 | Linux user-space program, UART as the DMX transmitter | Program written and tested on a pseudo terminal. **Not yet run against real hardware.** |
-| 2 | Hard real-time output on the Duo's small core (C906L) | Idea only. The big core would keep Art-Net and the network; the small core would own the UART timing. |
+| 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a board, measured on the pin ([smallcore/](../smallcore/README.md)). No fixture yet. |
 
 Phase 1 is enough for a first rig. Phase 2 only matters if the timing of phase 1
 turns out to be too loose (see below).
