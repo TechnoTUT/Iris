@@ -1,6 +1,6 @@
 //! Frames handed to the Duo's small core, which drives the UART. The block is
 //! in the memory reserved for that core. `seq` is odd while the data changes.
-//! The same layout is in smallcore/duo/dmx/src/lib.rs.
+//! The same layout is in dmx-core/duo/dmx/src/lib.rs.
 
 use std::fs::OpenOptions;
 use std::io;

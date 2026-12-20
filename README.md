@@ -16,9 +16,13 @@ dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris ──UART──
                                             or:  iris -S ──shared memory──▶ small core ──UART──▶ RS-485
 ```
 
+`src/` is `iris`, which receives Art-Net on Linux. [`dmx-core/`](dmx-core/README.md)
+is the core of the DMX output: the firmware that sends the frames from the Duo's
+small core.
+
 ## Thanks to TOPPERS
 
-The [small core part](smallcore/README.md) runs on **TOPPERS/ASP3**, the
+The [small core part](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
 real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
 the TOPPERS Project and to everyone who has worked on ASP3.
 
@@ -31,7 +35,7 @@ As of 2026-12-20.
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
-| Status LED on GP0 ([smallcore/](smallcore/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Off (no DMX being sent) not checked. |
+| Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
 
 ## Documents
@@ -97,7 +101,7 @@ belongs to the small core and only `-S` works.
 | `-p PORT` | UDP port | 6454 |
 | `-n NAME` | name in ArtPollReply | `dmx-gateway` |
 | `-v` | log packets | off |
-| `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [smallcore/](smallcore/README.md)) | off |
+| `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
 in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
@@ -109,7 +113,7 @@ sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
 ## Small core
 
-[smallcore/](smallcore/README.md) sends the DMX frames from the Duo's small
+[dmx-core/](dmx-core/README.md) sends the DMX frames from the Duo's small
 core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
 feeds it.
 
@@ -117,6 +121,6 @@ feeds it.
 
 MIT, see [LICENSE](LICENSE).
 
-`smallcore/duo/target/` is derived from TOPPERS/ASP3 and is under the
-[TOPPERS license](smallcore/duo/target/LICENSE), not MIT; the same holds for
-the `smallcore/asp3_core` submodule.
+`dmx-core/duo/target/` is derived from TOPPERS/ASP3 and is under the
+[TOPPERS license](dmx-core/duo/target/LICENSE), not MIT; the same holds for
+the `dmx-core/asp3_core` submodule.

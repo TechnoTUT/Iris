@@ -11,8 +11,8 @@ case "${1:-}" in
 esac
 cargo build --release --quiet --manifest-path duo/dmx/Cargo.toml \
   --target riscv64gc-unknown-none-elf --target-dir duo/dmx/target/$out $features
-podman build -q -t iris-smallcore docker >/dev/null
-podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core -e OUT=$out iris-smallcore sh -c '
+podman build -q -t iris-dmx-core docker >/dev/null
+podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core -e OUT=$out iris-dmx-core sh -c '
   set -e
   B=/work/build/$OUT
   mkdir -p $B

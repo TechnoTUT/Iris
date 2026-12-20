@@ -3,8 +3,8 @@
 # fip.bin, into build/test-porting. Run it with duo/run-on-board.sh.
 set -eu
 cd "$(dirname "$0")/.."
-podman build -q -t iris-smallcore docker >/dev/null
-podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core iris-smallcore sh -c '
+podman build -q -t iris-dmx-core docker >/dev/null
+podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core iris-dmx-core sh -c '
   set -e
   B=/work/build/test-porting
   mkdir -p $B/generated

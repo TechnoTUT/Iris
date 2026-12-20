@@ -14,14 +14,14 @@ Art-Net Port-Address, and sends them as a DMX512 frame at a fixed rate (40 Hz by
 default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it.
 
 With `-S`, `iris` does not drive the UART: it writes the channels to shared
-memory, and the [small core](../smallcore/README.md) sends the frames.
+memory, and the [small core](../dmx-core/README.md) sends the frames.
 
 ## Phases
 
 | Phase | What | State |
 |---|---|---|
 | 1 | Linux user-space program, UART as the DMX transmitter | Written. The C version was measured on the UART pin of a Duo; the Rust version has not driven a UART on a Duo yet. |
-| 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a Duo, measured on the pin ([smallcore/](../smallcore/README.md)). |
+| 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a Duo, measured on the pin ([dmx-core/](../dmx-core/README.md)). |
 
 Neither has been measured after the RS-485 transceiver or tried with a fixture.
 Phase 1 needs no second firmware; phase 2 gives steadier break and

@@ -1,4 +1,4 @@
-# Small core: DMX512 from the C906L
+# dmx-core: DMX512 from the small core (C906L)
 
 TOPPERS/ASP3 on the small core of the Milk-V Duo (64MB, CV1800B), with the DMX
 task in Rust. Linux keeps the network: `iris -S /dev/mem` writes the channel
