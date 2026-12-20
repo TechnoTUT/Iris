@@ -1,3 +1,4 @@
 /build/
 /app/target/
 /duo/blink-rust/target/
+/duo/dmx/target/

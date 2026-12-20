@@ -74,7 +74,7 @@ SECTIONS {
 
     _end = . ;
     PROVIDE (end = .) ;
-    ASSERT(. <= 0x83fff000, "the image reaches the status page")
+    ASSERT(. <= 0x83ffe000, "the image reaches the shared and status pages")
     .comment 0 : { *(.comment) }
 
   /* DWARF debug sections.

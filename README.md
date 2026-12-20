@@ -56,8 +56,11 @@ trixie the `microchip-icicle-kit` machine printed nothing.
 
    The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
-4. DMX on UART2.
-5. Shared memory with Linux.
+4. DMX on UART2: `duo/dmx/build.sh` (`pattern` for a fixed test pattern).
+   Needs milkv-duo-debian built with `DMX_CORE=small`. Built, **not yet run on
+   the board**.
+5. Shared memory with Linux: `iris -S /dev/mem` writes the channels at
+   0x83ffe000. Written, not yet run on the board.
 
 ## Thanks to TOPPERS
 
