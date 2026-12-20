@@ -62,7 +62,12 @@ Ways out, in the order to try them:
 3. Do the output on the small core (phase 2), where the UART is programmed
    directly.
 
-Measure the real bit time with a logic analyzer: it should be 4.00 us.
+Measured on a board (2026-12-20, GP4 before the transceiver, with an ESP32
+timing the edges to within 0.02 % in its own self check): the bit time is
+**3.840 us, 260395 baud, 4.16 % fast**, as calculated. The break was 307 to
+319 us and the mark after break 310 to 312 us (`-B 120 -M 16`, normal
+scheduling), both longer than asked for and within the minimums. A frame had
+513 slots. No DMX fixture has been tried with this rate.
 
 ## Pins and the pin mux
 
