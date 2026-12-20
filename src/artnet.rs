@@ -6,7 +6,7 @@ const ID: &[u8; 8] = b"Art-Net\0";
 const OP_POLL: u16 = 0x2000;
 const OP_POLL_REPLY: u16 = 0x2100;
 const OP_DMX: u16 = 0x5000;
-const LONG_NAME: &str = "dmx-gateway Art-Net to DMX512 (TechnoTUT)";
+const LONG_NAME: &str = "Iris Art-Net to DMX512 (TechnoTUT)";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Packet<'a> {

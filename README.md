@@ -111,7 +111,7 @@ belongs to the small core and only `-S` works.
 | `-t SEC` | send zeros after SEC seconds without Art-Net | hold the last frame |
 | `-R PRIO` | SCHED_FIFO priority | normal scheduling |
 | `-p PORT` | UDP port | 6454 |
-| `-n NAME` | name in ArtPollReply | `dmx-gateway` |
+| `-n NAME` | name in ArtPollReply | `Iris` |
 | `-v` | log packets | off |
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 

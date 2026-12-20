@@ -16,7 +16,7 @@ pub const USAGE: &str = "  -d DEV    UART that drives the RS-485 transmitter (de
   -t SEC    send zeros when no Art-Net arrives for SEC seconds (default: hold)
   -R PRIO   use SCHED_FIFO with this priority (1..99)
   -p PORT   UDP port (default 6454)
-  -n NAME   node short name in ArtPollReply (default dmx-gateway)
+  -n NAME   node short name in ArtPollReply (default Iris)
   -v        log to stderr
   -S PATH   do not drive a UART: hand the frames to the Duo's small core
             through shared memory (PATH is /dev/mem); -B, -M and -b are unused
@@ -90,7 +90,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
         timeout_s: 0,
         rt_priority: 0,
         port: artnet::PORT,
-        name: b"dmx-gateway".to_vec(),
+        name: b"Iris".to_vec(),
         verbose: false,
         shm: None,
     };
