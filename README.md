@@ -47,7 +47,7 @@ As of 2026-12-21.
 | Start at boot | Not set up: the image does not install or start `iris`. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
-| Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Off (no DMX being sent) not checked. |
+| Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). The LED itself seen lit during an Art-Net run (2026-12-21). Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
 
 ## Documents
