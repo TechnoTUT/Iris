@@ -1,4 +1,5 @@
-//! The part of Art-Net that iris speaks: ArtDmx in, ArtPoll answered.
+//! The part of Art-Net that iris speaks: ArtDmx in, ArtPoll answered,
+//! ArtAddress to change the universe and the names.
 
 pub const PORT: u16 = 6454;
 pub const POLL_REPLY_LEN: usize = 239;
@@ -6,7 +7,12 @@ const ID: &[u8; 8] = b"Art-Net\0";
 const OP_POLL: u16 = 0x2000;
 const OP_POLL_REPLY: u16 = 0x2100;
 const OP_DMX: u16 = 0x5000;
-const LONG_NAME: &str = "Iris Art-Net to DMX512 (TechnoTUT)";
+const OP_ADDRESS: u16 = 0x6000;
+const ADDRESS_LEN: usize = 107;
+/// Name fields, with their closing NUL.
+pub const SHORT_NAME_LEN: usize = 18;
+pub const LONG_NAME_LEN: usize = 64;
+pub const LONG_NAME: &str = "Iris Art-Net to DMX512 (TechnoTUT)";
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Packet<'a> {
@@ -18,15 +24,37 @@ pub enum Packet<'a> {
         data: &'a [u8],
     },
     Poll,
+    Address(Address<'a>),
 }
 
-/// `None` for anything that is not a complete ArtDmx or ArtPoll.
+/// The fields of ArtAddress that iris obeys.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Address<'a> {
+    pub net: u8,
+    pub sub: u8,
+    /// Of the first output port, the only one.
+    pub sw_out: u8,
+    pub name: &'a [u8],
+    pub long_name: &'a [u8],
+}
+
+/// `None` for anything that is not a complete ArtDmx, ArtPoll or ArtAddress.
 pub fn parse(packet: &[u8]) -> Option<Packet<'_>> {
     if packet.len() < 12 || packet[..8] != ID[..] {
         return None;
     }
     match u16::from_le_bytes([packet[8], packet[9]]) {
         OP_POLL => Some(Packet::Poll),
+        // Byte 13 is the BindIndex: 0 and 1 are the root device, which is us.
+        OP_ADDRESS if packet.len() >= ADDRESS_LEN && packet[13] <= 1 => {
+            Some(Packet::Address(Address {
+                net: packet[12],
+                sub: packet[104],
+                sw_out: packet[100],
+                name: &packet[14..32],
+                long_name: &packet[32..96],
+            }))
+        }
         OP_DMX if packet.len() >= 18 => {
             let length = usize::from(u16::from_be_bytes([packet[16], packet[17]]));
             if !(1..=512).contains(&length) {
@@ -53,6 +81,8 @@ pub fn poll_reply(
     universe: u16,
     udp_port: u16,
     short_name: &[u8],
+    long_name: &[u8],
+    programmed: bool,
     ip: [u8; 4],
     packets: u32,
 ) -> [u8; POLL_REPLY_LEN] {
@@ -64,11 +94,13 @@ pub fn poll_reply(
     r[17] = 1; // firmware version
     r[18] = ((universe >> 8) & 0x7f) as u8; // NetSwitch
     r[19] = ((universe >> 4) & 0x0f) as u8; // SubSwitch
-    r[23] = 0xd2; // Status1: indicators normal, port-address by programming
+                                            // Status1: indicators normal; the port-address was set on the node (0xd0)
+                                            // or over the network (0xe0).
+    r[23] = if programmed { 0xe0 } else { 0xd0 };
     r[24] = 0xff; // ESTA manufacturer 0x7ff0: prototype / not registered
     r[25] = 0x7f;
     fill_text(&mut r[26..44], short_name);
-    fill_text(&mut r[44..108], LONG_NAME.as_bytes());
+    fill_text(&mut r[44..108], long_name);
     fill_text(
         &mut r[108..172],
         format!("#0001 [{packets:04}] OK").as_bytes(),
@@ -121,8 +153,34 @@ mod tests {
     }
 
     #[test]
+    fn art_address_gives_the_programmed_fields() {
+        let mut p = b"Art-Net\0\x00\x60\x00\x0e".to_vec();
+        p.resize(107, 0);
+        (p[12], p[100], p[104]) = (0x81, 0x82, 0x83);
+        p[14] = b'n';
+        let Some(Packet::Address(a)) = parse(&p) else {
+            panic!("not an ArtAddress");
+        };
+        assert_eq!(
+            (a.net, a.sub, a.sw_out, a.name[0]),
+            (0x81, 0x83, 0x82, b'n')
+        );
+        assert!(parse(&p[..106]).is_none());
+        p[13] = 2;
+        assert!(parse(&p).is_none());
+    }
+
+    #[test]
     fn poll_reply_splits_port_address_and_truncates_name() {
-        let r = poll_reply(0x7abc, 6454, &[b'x'; 30], [192, 168, 42, 1], 3);
+        let r = poll_reply(
+            0x7abc,
+            6454,
+            &[b'x'; 30],
+            b"long",
+            false,
+            [192, 168, 42, 1],
+            3,
+        );
         assert_eq!((r[18], r[19], r[190]), (0x7a, 0x0b, 0x0c));
         assert_eq!(&r[10..16], &[192, 168, 42, 1, 0x36, 0x19]);
         assert_eq!(&r[26..43], &[b'x'; 17]);

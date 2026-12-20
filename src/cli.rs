@@ -18,6 +18,7 @@ pub const USAGE: &str = "  -d DEV    UART that drives the RS-485 transmitter (de
   -p PORT   UDP port (default 6454)
   -n NAME   node short name in ArtPollReply (default Iris)
   -v        log to stderr
+  -s FILE   keep what ArtAddress changes (universe, names) across restarts
   -S PATH   do not drive a UART: hand the frames to the Duo's small core
             through shared memory (PATH is /dev/mem); -B, -M and -b are unused
 ";
@@ -43,6 +44,8 @@ pub struct Config {
     pub verbose: bool,
     /// `None`: drive the UART here; else publish for the small core.
     pub shm: Option<PathBuf>,
+    /// Where changes made with ArtAddress are kept.
+    pub state: Option<PathBuf>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -93,6 +96,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
         name: b"Iris".to_vec(),
         verbose: false,
         shm: None,
+        state: None,
     };
     // Range checks wait until all options are read: the last one wins.
     let (mut universe, mut rate, mut channels) = (0, 40, 512);
@@ -115,7 +119,8 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                 b'b' => c.baud_break = true,
                 b'v' => c.verbose = true,
                 b'h' => return Err(Error::Help),
-                b'd' | b'u' | b'r' | b'c' | b'B' | b'M' | b't' | b'R' | b'p' | b'n' | b'S' => {
+                b'd' | b'u' | b'r' | b'c' | b'B' | b'M' | b't' | b'R' | b'p' | b'n' | b'S'
+                | b's' => {
                     // The value is the rest of this argument, or the next one.
                     let value = if at < bytes.len() {
                         bytes[at..].to_vec()
@@ -137,6 +142,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                         b'R' => c.rt_priority = i32::try_from(n).unwrap_or(0),
                         b'p' => c.port = n as u16,
                         b'n' => c.name = value,
+                        b's' => c.state = Some(PathBuf::from(OsString::from_vec(value))),
                         _ => c.shm = Some(PathBuf::from(OsString::from_vec(value))),
                     }
                 }

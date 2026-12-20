@@ -113,15 +113,43 @@ belongs to the small core and only `-S` works.
 | `-p PORT` | UDP port | 6454 |
 | `-n NAME` | name in ArtPollReply | `Iris` |
 | `-v` | log packets | off |
+| `-s FILE` | keep what `ArtAddress` changes (universe, names) across restarts | forgotten on exit |
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
 in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
 `-S /dev/mem` for a `DMX_CORE=small` image.
 
+## Start at boot
+
+[systemd/iris.service](systemd/iris.service) is for an image built with
+`DMX_CORE=small` (with `DMX_CORE=linux`, change `-S /dev/mem` to
+`-d /dev/ttyS2`). From this directory, with the board on USB:
+
+```sh
+make riscv64
+scp -O iris-riscv64 root@192.168.42.1:/usr/local/bin/iris
+scp -O systemd/iris.service root@192.168.42.1:/etc/systemd/system/
+ssh root@192.168.42.1 'systemctl daemon-reload && systemctl enable --now iris'
+```
+
+## Changing the universe over the network
+
+The universe and the node names can be changed with Art-Net's `ArtAddress`,
+from software that sends it, or with the script here:
+
+```sh
+tools/artaddress.py 192.168.10.122 --universe 1 --name stage-left
+tools/artaddress.py 192.168.10.122 --reset     # back to the -u value
+```
+
+The service keeps the setting in `/var/lib/iris/state`. Like the rest of
+Art-Net this has no authentication: anyone who reaches UDP 6454 can change it.
+
 ## Not implemented
 
-sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
+sACN, RDM, more than one universe and `ArtSync`. Of `ArtAddress`, only the
+universe and the names are obeyed, not the commands (merge, failsafe, LEDs).
 
 ## dmx-core
 

@@ -24,6 +24,12 @@ def artdmx(universe, data, seq=1):
             + bytes([seq, 0]) + struct.pack("<H", universe) + struct.pack(">H", len(data)) + data)
 
 
+def artaddress(net=0x7F, sub=0x7F, out=0x7F, name=b"", long_name=b""):
+    return (HDR + struct.pack("<H", 0x6000) + struct.pack(">H", 14) + bytes([net, 1])
+            + name.ljust(18, b"\0") + long_name.ljust(64, b"\0")
+            + bytes([0x7F] * 4) + bytes([out, 0x7F, 0x7F, 0x7F]) + bytes([sub, 255, 0]))
+
+
 def artpoll():
     return HDR + struct.pack("<H", 0x2000) + struct.pack(">H", 14) + bytes([0, 0])
 
@@ -196,6 +202,35 @@ class Tests(unittest.TestCase):
             self.assertEqual(r[174], 0x80)
         finally:
             g.close()
+
+    def test_artaddress_changes_universe_and_name_and_keeps_them(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            state = ["-s", os.path.join(d, "state")]
+            g = Gateway(universe=0, extra=state)
+            try:
+                g.send(artaddress(net=0x81, sub=0x82, out=0x83, name=b"stage"))
+                r = g.sock.recv(1024)
+                self.assertEqual((r[18], r[19], r[190], r[23]), (1, 2, 3, 0xE0))
+                self.assertEqual(r[26:32], b"stage\0")
+                g.buf = b""
+                g.send(artdmx(0, bytes([7] * 24)))
+                g.send(artdmx(0x123, bytes([9] * 24)))
+                g.read_for(0.5)
+                self.assertEqual(g.frames()[-1], bytes([9] * 24))
+            finally:
+                g.close()
+            g = Gateway(universe=0, extra=state)
+            try:
+                g.send(artpoll())
+                r = g.sock.recv(1024)
+                self.assertEqual((r[18], r[19], r[190]), (1, 2, 3))
+                self.assertEqual(r[26:32], b"stage\0")
+                g.send(artaddress(net=0, sub=0, out=0))
+                r = g.sock.recv(1024)
+                self.assertEqual((r[18], r[19], r[190]), (0, 0, 0))
+            finally:
+                g.close()
 
     def test_rejects_bad_options(self):
         self.assertEqual(subprocess.run([BIN, "-r", "100"], capture_output=True).returncode, 2)
