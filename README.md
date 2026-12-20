@@ -7,7 +7,7 @@ Linux keeps the network.
 ## State
 
 Steps 1 and 2 are done: a Rust task under ASP3 runs on QEMU, woken each second
-by `dly_tsk`. On the Duo the steps 3a to 3c run.
+by `dly_tsk`. On the Duo the steps 3a to 3d run.
 
 ```sh
 git submodule update --init
@@ -50,7 +50,9 @@ trixie the `microchip-icicle-kit` machine printed nothing.
    - 3c. `duo/blink-rust/build.sh`: a Rust task with `dly_tsk`. Runs on a
      board: 20 toggles in 10.006 s of kernel time, so the timer interrupt
      works.
-   - 3d. Console output, then upstream's `test_porting`.
+   - 3d. Upstream's porting test: `duo/test-porting.sh`, then
+     `duo/run-on-board.sh build/test-porting/fip.bin`. On a board: 6/6 passed.
+     The output goes to memory; there is still no serial console.
 
    The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
