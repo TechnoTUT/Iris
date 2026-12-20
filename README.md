@@ -11,9 +11,18 @@ through an RS-485 transmitter on a UART. It is meant for
 [dmxctl](https://github.com/TechnoTUT/dmxctl) (which sends Art-Net) and
 [dmxsim](https://github.com/TechnoTUT/dmxsim) (which receives it in a simulator).
 
-```
-dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
-                                            or:  iris -S ──shared memory──▶ small core ──UART──▶ RS-485
+```mermaid
+flowchart LR
+    ctl["dmxctl / any Art-Net software"]
+    subgraph duo["Milk-V Duo"]
+        iris["iris"]
+        core["small core (iris -S)"]
+    end
+    ctl -->|"Art-Net, UDP 6454"| iris
+    iris -->|UART| rs485["RS-485"]
+    iris -.->|"-S: shared memory"| core
+    core -.->|UART| rs485
+    rs485 --> xlr["XLR"] --> fixtures["fixtures"]
 ```
 
 `src/` is `iris`, which receives Art-Net on Linux. [`dmx-core/`](dmx-core/README.md)
