@@ -38,7 +38,15 @@ trixie the `microchip-icicle-kit` machine printed nothing.
      board: the LED blinks. U-Boot puts
      the pad back to IIC0_SCL after the small core has started, so the pad
      function has to be set again later.
-   - 3b. ASP3 with a task that toggles the LED without the timer.
+   - 3b. `duo/blink-asp3/build.sh`: ASP3 with a task that toggles the LED
+     without the timer. Runs on a board: the kernel initializes and the task's
+     counter advances. The timer interrupt is not exercised yet.
+
+     The target is `duo/target/` (given with `ASP3_TARGET_DIR`), copied from
+     upstream's PolarFire SoC port and changed: hart 0, CLINT at 0x74000000 with
+     `rdtime` for mtime and 32-bit mtimecmp writes, PLIC context 0 at
+     0x70000000, linked at 0x83f40000, caches left off, no serial port (the
+     low-level log goes to memory, see `cv1800b_duo.h`).
    - 3c. The Rust task with `dly_tsk`.
    - 3d. Console output, then upstream's `test_porting`.
 
