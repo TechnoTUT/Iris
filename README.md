@@ -31,7 +31,7 @@ As of 2026-12-20.
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
-| Status LED on GP0 ([smallcore/](smallcore/README.md#status-led)) | Written; not yet checked on a Duo. |
+| Status LED on GP0 ([smallcore/](smallcore/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
 
 ## Documents
