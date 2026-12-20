@@ -1,5 +1,5 @@
-[submodule "smallcore/asp3_core"]
-	path = smallcore/asp3_core
+[submodule "dmx-core/asp3_core"]
+	path = dmx-core/asp3_core
 	url = https://github.com/toppers/asp3_core.git
 [submodule "milkv-duo-debian"]
 	path = milkv-duo-debian

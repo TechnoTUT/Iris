@@ -67,7 +67,7 @@ For the two LEDs of the jack add two 240 ohm resistors.
 
 | Option | Parts | Status |
 |---|---|---|
-| Timing-critical output on the small core | None (software only) | See [smallcore/](../smallcore/README.md). |
+| Timing-critical output on the small core | None (software only) | See [dmx-core/](../dmx-core/README.md). |
 
 ## Power
 
