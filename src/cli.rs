@@ -49,7 +49,9 @@ pub struct Config {
 pub enum Error {
     /// `-h`
     Help,
-    Invalid,
+    UnknownOption(char),
+    MissingValue(char),
+    OutOfRange,
 }
 
 /// Leading integer of `s`, 0 if there is none (like `atoi`).
@@ -72,7 +74,7 @@ fn in_range(value: i64, min: u32, max: u32) -> Result<u32, Error> {
     u32::try_from(value)
         .ok()
         .filter(|v| (min..=max).contains(v))
-        .ok_or(Error::Invalid)
+        .ok_or(Error::OutOfRange)
 }
 
 /// `args` without the program name.
@@ -118,7 +120,9 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                     let value = if at < bytes.len() {
                         bytes[at..].to_vec()
                     } else {
-                        args.next().ok_or(Error::Invalid)?.into_vec()
+                        args.next()
+                            .ok_or(Error::MissingValue(char::from(option)))?
+                            .into_vec()
                     };
                     at = bytes.len();
                     let n = number(&value);
@@ -136,7 +140,7 @@ pub fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Config, Error> 
                         _ => c.shm = Some(PathBuf::from(OsString::from_vec(value))),
                     }
                 }
-                _ => return Err(Error::Invalid),
+                _ => return Err(Error::UnknownOption(char::from(option))),
             }
         }
     }
@@ -167,11 +171,17 @@ mod tests {
         for (option, min, max) in [("-u", 0, 32767), ("-r", 1, 44), ("-c", 24, 512)] {
             assert!(run(&[option, &min.to_string()]).is_ok());
             assert!(run(&[option, &max.to_string()]).is_ok());
-            assert_eq!(run(&[option, &(min - 1).to_string()]), Err(Error::Invalid));
-            assert_eq!(run(&[option, &(max + 1).to_string()]), Err(Error::Invalid));
+            assert_eq!(
+                run(&[option, &(min - 1).to_string()]),
+                Err(Error::OutOfRange)
+            );
+            assert_eq!(
+                run(&[option, &(max + 1).to_string()]),
+                Err(Error::OutOfRange)
+            );
         }
-        assert_eq!(run(&["-B", "87"]), Err(Error::Invalid));
-        assert_eq!(run(&["-M", "7"]), Err(Error::Invalid));
+        assert_eq!(run(&["-B", "87"]), Err(Error::OutOfRange));
+        assert_eq!(run(&["-M", "7"]), Err(Error::OutOfRange));
         assert!(run(&["-B", "88", "-M", "8"]).is_ok());
     }
 
@@ -190,7 +200,7 @@ mod tests {
     #[test]
     fn help_unknown_option_and_missing_value() {
         assert_eq!(run(&["-h"]), Err(Error::Help));
-        assert_eq!(run(&["-x"]), Err(Error::Invalid));
-        assert_eq!(run(&["-d"]), Err(Error::Invalid));
+        assert_eq!(run(&["-x"]), Err(Error::UnknownOption('x')));
+        assert_eq!(run(&["-d"]), Err(Error::MissingValue('d')));
     }
 }

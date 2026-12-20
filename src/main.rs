@@ -140,9 +140,19 @@ fn main() -> ExitCode {
     let config = match cli::parse(args) {
         Ok(config) => config,
         Err(error) => {
+            let program = program.to_string_lossy();
+            match error {
+                cli::Error::UnknownOption(option) => {
+                    sys::log(format_args!("{program}: invalid option -- '{option}'"));
+                }
+                cli::Error::MissingValue(option) => sys::log(format_args!(
+                    "{program}: option requires an argument -- '{option}'"
+                )),
+                cli::Error::Help | cli::Error::OutOfRange => {}
+            }
             sys::log(format_args!(
                 "usage: {} [options]\n{}",
-                program.to_string_lossy(),
+                program,
                 cli::USAGE.trim_end()
             ));
             return ExitCode::from(if error == cli::Error::Help { 0 } else { 2 });
