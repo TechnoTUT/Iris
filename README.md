@@ -16,7 +16,7 @@ flowchart LR
     ctl["dmxctl / any Art-Net software"]
     subgraph duo["Milk-V Duo"]
         iris["iris"]
-        core["small core (iris -S)"]
+        core["dmx-core (small core)"]
     end
     ctl -->|"Art-Net, UDP 6454"| iris
     iris -->|UART| rs485["RS-485"]
@@ -31,7 +31,7 @@ small core.
 
 ## Thanks to TOPPERS
 
-The [small core part](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
+[dmx-core](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
 real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
 the TOPPERS Project and to everyone who has worked on ASP3.
 
@@ -120,7 +120,7 @@ in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
 
 sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
-## Small core
+## dmx-core
 
 [dmx-core/](dmx-core/README.md) sends the DMX frames from the Duo's small
 core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
