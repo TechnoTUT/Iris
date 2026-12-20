@@ -232,6 +232,33 @@ class Tests(unittest.TestCase):
             finally:
                 g.close()
 
+    def test_web_api_reads_and_changes_the_settings(self):
+        import json
+        import urllib.error
+        import urllib.request
+        port = 18454 + os.getpid() % 1000
+        url = "http://127.0.0.1:%d/config" % port
+        g = Gateway(universe=2, extra=["-w", str(port)])
+
+        def put(body):
+            request = urllib.request.Request(url, data=body, method="PUT")
+            with urllib.request.urlopen(request, timeout=5) as r:
+                return json.load(r)
+
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r:
+                self.assertEqual(json.load(r)["universe"], 2)
+            self.assertEqual(put(b"universe=3&name=web")["name"], "web")
+            g.send(artdmx(3, bytes([5] * 24)))
+            g.read_for(0.5)
+            self.assertEqual(g.frames()[-1], bytes([5] * 24))
+            self.assertEqual(put(b"reset=1")["universe"], 2)
+            with self.assertRaises(urllib.error.HTTPError) as refused:
+                put(b"universe=40000")
+            self.assertEqual(refused.exception.code, 400)
+        finally:
+            g.close()
+
     def test_rejects_bad_options(self):
         self.assertEqual(subprocess.run([BIN, "-r", "100"], capture_output=True).returncode, 2)
         self.assertEqual(subprocess.run([BIN, "-B", "50"], capture_output=True).returncode, 2)

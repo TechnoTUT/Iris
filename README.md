@@ -45,6 +45,7 @@ As of 2026-12-21.
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
 | Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
 | Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
+| HTTP API | On a Duo over USB, with curl: the settings read and the universe changed. Not reached over the LAN, where the firewall in between does not pass the port. |
 | Start at boot | With [the service](#start-at-boot), checked on a Duo with `-S`: it starts after a reboot. The image does not install it. |
 | `ArtAddress` | On a Duo over the LAN, with [tools/artaddress.py](tools/artaddress.py): universe and name changed, kept over a reboot. Not tried with other Art-Net software. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
@@ -116,6 +117,7 @@ belongs to the small core and only `-S` works.
 | `-n NAME` | name in ArtPollReply | `Iris` |
 | `-v` | log packets | off |
 | `-s FILE` | keep what `ArtAddress` changes (universe, names) across restarts | forgotten on exit |
+| `-w PORT` | serve the [HTTP API](#http-api) on this TCP port | off |
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
@@ -147,6 +149,20 @@ tools/artaddress.py 192.168.10.122 --reset     # back to the -u value
 
 The service keeps the setting in `/var/lib/iris/state`. Like the rest of
 Art-Net this has no authentication: anyone who reaches UDP 6454 can change it.
+
+## HTTP API
+
+With `-w` (the service uses port 80) the settings can be read and changed with
+curl. They are the same ones `ArtAddress` changes, and are kept the same way.
+
+```sh
+curl http://192.168.10.122/config
+curl -X PUT -d universe=1 -d name=stage-left http://192.168.10.122/config
+curl -X PUT -d reset=1 http://192.168.10.122/config   # back to the -u value
+```
+
+The keys are `universe`, `name`, `long_name` and `reset`. There is no
+authentication: anyone who reaches the port can change the settings.
 
 ## Not implemented
 

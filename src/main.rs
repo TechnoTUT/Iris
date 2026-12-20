@@ -7,6 +7,7 @@
 
 mod artnet;
 mod cli;
+mod http;
 mod settings;
 mod shm;
 mod sys;
@@ -14,6 +15,7 @@ mod uart;
 
 use std::net::{SocketAddr, UdpSocket};
 use std::process::ExitCode;
+use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
 use cli::Config;
@@ -98,8 +100,28 @@ impl Node {
     }
 
     fn program(&mut self, c: &Config, address: &artnet::Address) {
-        let before = self.settings.clone();
-        self.settings.apply(address, &self.default);
+        let mut new = self.settings.clone();
+        new.apply(address, &self.default);
+        self.use_settings(c, new, "ArtAddress");
+    }
+
+    fn web_request(&mut self, c: &Config, request: http::Request) {
+        if let Some(change) = request.change {
+            let mut new = self.settings.clone();
+            if change.reset {
+                new.universe = self.default.universe;
+            }
+            new.universe = change.universe.unwrap_or(new.universe);
+            new.name = change.name.unwrap_or(new.name);
+            new.long_name = change.long_name.unwrap_or(new.long_name);
+            self.use_settings(c, new, "HTTP");
+        }
+        // The client may have given up.
+        let _ = request.reply.send(self.settings.clone());
+    }
+
+    fn use_settings(&mut self, c: &Config, new: Settings, by: &str) {
+        let before = std::mem::replace(&mut self.settings, new);
         if self.settings == before {
             return; // nothing to write to the SD card
         }
@@ -107,7 +129,7 @@ impl Node {
             self.dmx = [0; 512]; // the old universe is no longer ours
         }
         sys::log(format_args!(
-            "ArtAddress: universe {}, name {}",
+            "{by}: universe {}, name {}",
             self.settings.universe,
             String::from_utf8_lossy(&self.settings.name)
         ));
@@ -137,7 +159,7 @@ impl Node {
     }
 }
 
-fn run(c: &Config, mut output: Output, socket: UdpSocket) {
+fn run(c: &Config, mut output: Output, socket: UdpSocket, web: Option<Receiver<http::Request>>) {
     let period = Duration::from_secs(1) / c.rate_hz;
     let timeout = Duration::from_secs(c.timeout_s.into());
     let mut next_frame = Instant::now();
@@ -166,6 +188,10 @@ fn run(c: &Config, mut output: Output, socket: UdpSocket) {
         let wait = next_frame.saturating_duration_since(Instant::now());
         if sys::readable(&node.socket, wait) {
             node.receive(c);
+        }
+
+        while let Some(request) = web.as_ref().and_then(|web| web.try_recv().ok()) {
+            node.web_request(c, request);
         }
 
         let now = Instant::now();
@@ -208,6 +234,14 @@ fn main() -> ExitCode {
     };
 
     sys::catch_stop_signals();
+    // Before the real-time priority, which a new thread would inherit.
+    let web = match config.web_port.map(http::serve).transpose() {
+        Ok(web) => web,
+        Err(e) => {
+            sys::log(format_args!("bind tcp (-w, continuing without): {e}"));
+            None
+        }
+    };
     if config.rt_priority > 0 {
         if let Err(e) = sys::set_realtime(config.rt_priority) {
             sys::log(format_args!("sched_setscheduler (continuing without): {e}"));
@@ -218,7 +252,7 @@ fn main() -> ExitCode {
         .map_err(|e| sys::log(format_args!("bind udp/{}: {e}", config.port)));
     match (output, socket) {
         (Some(output), Ok(socket)) => {
-            run(&config, output, socket);
+            run(&config, output, socket, web);
             ExitCode::SUCCESS
         }
         _ => ExitCode::FAILURE,
