@@ -8,11 +8,12 @@
 type Er = i32;
 
 /// `LOGTASK_PORTID`: the serial port that the log task opens.
-const CONSOLE_PORT: i32 = 1;
+pub const CONSOLE_PORT: i32 = 1;
 
 extern "C" {
     pub fn dly_tsk(dlytim_us: u32) -> Er;
     pub fn get_tim(systim_us: *mut u64) -> Er;
+    pub fn serial_opn_por(portid: i32) -> Er;
     fn serial_wri_dat(portid: i32, buf: *const u8, len: u32) -> Er;
 }
 

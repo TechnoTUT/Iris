@@ -10,7 +10,8 @@ podman build -q -t duo-asp3 docker >/dev/null
 podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core duo-asp3 sh -c '
   set -e
   # One relocatable object with rust_task and everything it needs from Rust, so
-  # that it precedes libasp3 and its service calls resolve.
+  # that it precedes libasp3 and its service calls resolve. Every Rust symbol
+  # that app.cfg names (task, handler, ISR) needs its own -u here.
   mkdir -p /work/build/app
   riscv64-unknown-elf-ld -r -u rust_task -o /work/build/app/rust.o \
     /work/app/target/riscv64gc-unknown-none-elf/release/libapp.a
