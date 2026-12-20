@@ -34,8 +34,10 @@ trixie the `microchip-icicle-kit` machine printed nothing.
    FreeRTOS build's `rv64imafdc`/`lp64d`). Done.
 3. On the board, in stages (`duo/make-fip.sh` needs the SDK build tree of
    milkv-duo-debian; use a spare SD card):
-   - 3a. `duo/blink/build.sh`: a bare blinker on GP0, no ASP3. Built, not yet
-     run.
+   - 3a. `duo/blink/build.sh`: a bare blinker on GP0, no ASP3. Runs on a
+     board: the counter and the GPIO registers change as expected. U-Boot puts
+     the pad back to IIC0_SCL after the small core has started, so the pad
+     function has to be set again later.
    - 3b. ASP3 with a task that toggles the LED without the timer.
    - 3c. The Rust task with `dly_tsk`.
    - 3d. Console output, then upstream's `test_porting`.

@@ -17,9 +17,6 @@ _start:
         bnez    t0, park
         csrw    mie, zero
 
-        li      t0, PINMUX_IIC0_SCL     /* function 3: XGPIOA[28] */
-        li      t1, 3
-        sw      t1, 0(t0)
         li      s0, LED_BIT
         li      t0, GPIOA_DIR
         lw      t1, 0(t0)
@@ -28,7 +25,14 @@ _start:
 
         li      s1, 0                   /* toggle count */
         li      s2, COUNTER
-1:      li      t0, GPIOA_DATA
+        /*
+         * Set the pad function on every toggle: the small core starts before
+         * U-Boot, whose board init puts the pad back to IIC0_SCL.
+         */
+1:      li      t0, PINMUX_IIC0_SCL     /* function 3: XGPIOA[28] */
+        li      t1, 3
+        sw      t1, 0(t0)
+        li      t0, GPIOA_DATA
         lw      t1, 0(t0)
         xor     t1, t1, s0
         sw      t1, 0(t0)
