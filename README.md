@@ -7,7 +7,7 @@ Linux keeps the network.
 ## State
 
 Steps 1 and 2 are done: a Rust task under ASP3 runs on QEMU, woken each second
-by `dly_tsk`. On the Duo only the bare blinker of step 3a has run.
+by `dly_tsk`. On the Duo the steps 3a to 3c run.
 
 ```sh
 git submodule update --init
@@ -40,14 +40,16 @@ trixie the `microchip-icicle-kit` machine printed nothing.
      function has to be set again later.
    - 3b. `duo/blink-asp3/build.sh`: ASP3 with a task that toggles the LED
      without the timer. Runs on a board: the kernel initializes and the task's
-     counter advances. The timer interrupt is not exercised yet.
+     counter advances. The timer interrupt is exercised by 3c.
 
      The target is `duo/target/` (given with `ASP3_TARGET_DIR`), copied from
      upstream's PolarFire SoC port and changed: hart 0, CLINT at 0x74000000 with
      `rdtime` for mtime and 32-bit mtimecmp writes, PLIC context 0 at
      0x70000000, linked at 0x83f40000, caches left off, no serial port (the
      low-level log goes to memory, see `cv1800b_duo.h`).
-   - 3c. The Rust task with `dly_tsk`.
+   - 3c. `duo/blink-rust/build.sh`: a Rust task with `dly_tsk`. Runs on a
+     board: 20 toggles in 10.006 s of kernel time, so the timer interrupt
+     works.
    - 3d. Console output, then upstream's `test_porting`.
 
    The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
