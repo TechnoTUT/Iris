@@ -3,7 +3,7 @@
 TOPPERS/ASP3 on the small core of the Milk-V Duo (64MB, CV1800B), with the DMX
 task in Rust. Linux keeps the network: `iris -S /dev/mem` writes the channel
 values to shared memory at 0x83ffe000 (the layout is defined twice, in
-`../src/iris.c` and `duo/dmx/src/lib.rs`: change both), and the small core
+`../src/shm.rs` and `duo/dmx/src/lib.rs`: change both), and the small core
 sends them on UART2 (header pin 6).
 
 Measured on a board (2026-12-20, pin 6, `tools/dmxprobe`): 40 frames/s, 4.000

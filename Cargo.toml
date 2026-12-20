@@ -1,0 +1,17 @@
+[package]
+name = "iris"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Art-Net to DMX512 gateway for the Milk-V Duo"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+# The Duo has 64 MB of RAM.
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

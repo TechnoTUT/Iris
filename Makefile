@@ -1,18 +1,22 @@
-CC ?= gcc
-CFLAGS ?= -O2 -Wall -Wextra
+CARGO ?= cargo
+DUO_TARGET := riscv64gc-unknown-linux-musl
 
-iris: src/iris.c
-	$(CC) $(CFLAGS) -o $@ $<
+iris:
+	$(CARGO) build --release
+	cp target/release/iris $@
 
 test: iris
+	$(CARGO) test
 	python3 tests/test_iris.py
 
+# Static riscv64 binary for the Duo. Once: rustup target add $(DUO_TARGET)
+riscv64:
+	$(CARGO) build --release --target $(DUO_TARGET)
+	cp target/$(DUO_TARGET)/release/iris iris-riscv64
+
 clean:
-	rm -f iris
+	$(CARGO) clean
+	rm -f iris iris-riscv64
 
-.PHONY: test clean
-
-# Static riscv64 binary for the Duo, built with a cross compiler
-# (for example the riscv64-linux-gnu-gcc from the kernel build container).
-riscv64: src/iris.c
-	riscv64-linux-gnu-gcc -O2 -Wall -Wextra -static -o iris-riscv64 $<
+# Cargo tracks the sources itself.
+.PHONY: iris test riscv64 clean

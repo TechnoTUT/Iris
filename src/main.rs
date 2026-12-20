@@ -1,0 +1,168 @@
+//! iris: receives Art-Net (ArtDmx) on UDP and sends one universe as DMX512 on a
+//! UART that drives an RS-485 transmitter.
+//!
+//!   iris -d /dev/ttyS2 -u 0
+//!
+//! Linux only.
+
+mod artnet;
+mod cli;
+mod shm;
+mod sys;
+mod uart;
+
+use std::net::{SocketAddr, UdpSocket};
+use std::process::ExitCode;
+use std::time::{Duration, Instant};
+
+use cli::Config;
+
+enum Output {
+    Uart(uart::Uart),
+    SmallCore(shm::Block),
+}
+
+impl Output {
+    fn open(c: &Config) -> Option<Self> {
+        match &c.shm {
+            Some(path) => shm::Block::open(path)
+                .map(Self::SmallCore)
+                .map_err(|e| sys::log(format_args!("{}: {e}", path.display()))),
+            None => uart::Uart::open(&c.device)
+                .map(Self::Uart)
+                .map_err(|e| sys::log(format_args!("{e}"))),
+        }
+        .ok()
+    }
+
+    fn send(&mut self, c: &Config, dmx: &[u8; 512]) {
+        match self {
+            Self::Uart(uart) => uart.send_frame(c, dmx),
+            Self::SmallCore(block) => block.publish(c.channels, dmx),
+        }
+    }
+
+    /// Leaves the lights dark.
+    fn blackout(mut self, c: &Config) {
+        let frames = match self {
+            Self::Uart(_) => 3,
+            Self::SmallCore(_) => 1, // the small core keeps sending it
+        };
+        for _ in 0..frames {
+            self.send(c, &[0; 512]);
+        }
+    }
+}
+
+struct Node {
+    socket: UdpSocket,
+    dmx: [u8; 512],
+    last_rx: Instant,
+    packets: u32,
+}
+
+impl Node {
+    /// Handles one datagram.
+    fn receive(&mut self, c: &Config) {
+        let mut buffer = [0; 1024];
+        let Ok((n, from)) = self.socket.recv_from(&mut buffer) else {
+            return;
+        };
+        match artnet::parse(&buffer[..n]) {
+            Some(artnet::Packet::Dmx {
+                address,
+                sequence,
+                data,
+            }) if address == c.universe => {
+                self.dmx = [0; 512]; // a short packet means a short universe
+                self.dmx[..data.len()].copy_from_slice(data);
+                self.last_rx = Instant::now();
+                self.packets = self.packets.wrapping_add(1);
+                if c.verbose {
+                    sys::log(format_args!("ArtDmx seq={sequence} len={}", data.len()));
+                }
+            }
+            Some(artnet::Packet::Poll) => self.answer_poll(c, from),
+            _ => {}
+        }
+    }
+
+    fn answer_poll(&self, c: &Config, mut to: SocketAddr) {
+        let reply = artnet::poll_reply(
+            c.universe,
+            c.port,
+            &c.name,
+            sys::first_ipv4().octets(),
+            self.packets,
+        );
+        // Art-Net controllers listen on 6454. A different -p is for tests:
+        // answer to the sender's own source port.
+        if c.port == artnet::PORT {
+            to.set_port(artnet::PORT);
+        }
+        let _ = self.socket.send_to(&reply, to);
+    }
+}
+
+fn run(c: &Config, mut output: Output, socket: UdpSocket) {
+    let period = Duration::from_secs(1) / c.rate_hz;
+    let timeout = Duration::from_secs(c.timeout_s.into());
+    let mut next_frame = Instant::now();
+    let mut node = Node {
+        socket,
+        dmx: [0; 512],
+        last_rx: next_frame,
+        packets: 0,
+    };
+
+    while !sys::stopped() {
+        let wait = next_frame.saturating_duration_since(Instant::now());
+        if sys::readable(&node.socket, wait) {
+            node.receive(c);
+        }
+
+        let now = Instant::now();
+        if now >= next_frame {
+            let silent = !timeout.is_zero() && now.duration_since(node.last_rx) > timeout;
+            output.send(c, if silent { &[0; 512] } else { &node.dmx });
+            next_frame += period;
+            if next_frame < now {
+                next_frame = now + period; // fell behind; do not burst
+            }
+        }
+    }
+    output.blackout(c);
+}
+
+fn main() -> ExitCode {
+    let mut args = std::env::args_os();
+    let program = args.next().unwrap_or_else(|| "iris".into());
+    let config = match cli::parse(args) {
+        Ok(config) => config,
+        Err(error) => {
+            sys::log(format_args!(
+                "usage: {} [options]\n{}",
+                program.to_string_lossy(),
+                cli::USAGE.trim_end()
+            ));
+            return ExitCode::from(if error == cli::Error::Help { 0 } else { 2 });
+        }
+    };
+
+    sys::catch_stop_signals();
+    if config.rt_priority > 0 {
+        if let Err(e) = sys::set_realtime(config.rt_priority) {
+            sys::log(format_args!("sched_setscheduler (continuing without): {e}"));
+        }
+    }
+    let output = Output::open(&config);
+    let socket = sys::udp_bind(config.port)
+        .map_err(|e| sys::log(format_args!("bind udp/{}: {e}", config.port)));
+    match (output, socket) {
+        (Some(output), Ok(socket)) => {
+            run(&config, output, socket);
+            ExitCode::SUCCESS
+        }
+        _ => ExitCode::FAILURE,
+    }
+}

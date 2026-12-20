@@ -19,7 +19,7 @@ dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART
 
 | Part | State |
 |---|---|
-| `iris` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
+| `iris` (Art-Net in, DMX frames out) | Written in Rust. 8 unit tests and 8 tests against the binary (pseudo terminal, shared memory) pass on x86_64. The earlier C version ran on a Duo; the Rust version has not yet. |
 | Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
 | UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
 | DMX timing on real hardware | Measured on the UART pin: **250000 baud**, with the UART clock change of milkv-duo-debian; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |
@@ -38,18 +38,18 @@ real test (logic analyzer on the UART) decides how much more is needed.
 
 ## Build and test
 
-On a Linux computer:
+On a Linux computer with [Rust](https://rustup.rs/):
 
 ```sh
 make          # builds ./iris
-make test     # runs the tests (needs python3)
+make test     # cargo test, then tests against the binary (needs python3)
 ```
 
-For the Duo (riscv64, static), use a cross compiler such as Debian's
-`gcc-riscv64-linux-gnu` with `libc6-dev-riscv64-cross`:
+For the Duo (riscv64, static), no cross toolchain is needed:
 
 ```sh
-make riscv64  # builds ./iris-riscv64
+rustup target add riscv64gc-unknown-linux-musl   # once
+make riscv64                                     # builds ./iris-riscv64
 ```
 
 Put the binary on the Duo (the image from
