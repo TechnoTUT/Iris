@@ -17,7 +17,7 @@ dmxctl / any Art-Net software ──UDP 6454──▶ Duo: artnet2dmx ──UART
 |---|---|
 | `artnet2dmx` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
 | Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
-| UART2 and pin mux on the Duo | Registers and function numbers checked on a board; the device tree change is **not done yet**. |
+| UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
 | DMX timing on real hardware | **Not measured.** The Duo's UART clock cannot make 250000 baud exactly; see [docs/design.md](docs/design.md#baud-rate). |
 
 So this is a design plus working software, not a finished product. The first
