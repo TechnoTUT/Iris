@@ -12,14 +12,14 @@ through an RS-485 transmitter on a UART. It is meant for
 [dmxsim](https://github.com/TechnoTUT/dmxsim) (which receives it in a simulator).
 
 ```
-dmxctl / any Art-Net software ──UDP 6454──▶ Duo: artnet2dmx ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
+dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
 ```
 
 ## Status
 
 | Part | State |
 |---|---|
-| `artnet2dmx` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
+| `iris` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
 | Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
 | UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
 | DMX timing on real hardware | **Not measured.** The Duo's UART clock cannot make 250000 baud exactly; see [docs/design.md](docs/design.md#baud-rate). |
@@ -41,7 +41,7 @@ real test (logic analyzer on the UART) decides how much more is needed.
 On a Linux computer:
 
 ```sh
-make          # builds ./artnet2dmx
+make          # builds ./iris
 make test     # runs the tests (needs python3)
 ```
 
@@ -49,17 +49,17 @@ For the Duo (riscv64, static), use a cross compiler such as Debian's
 `gcc-riscv64-linux-gnu` with `libc6-dev-riscv64-cross`:
 
 ```sh
-make riscv64  # builds ./artnet2dmx-riscv64
+make riscv64  # builds ./iris-riscv64
 ```
 
 Put the binary on the Duo (the image from
 [milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) runs Dropbear,
-which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/artnet2dmx' < artnet2dmx-riscv64`).
+which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/iris' < iris-riscv64`).
 
 ## Use
 
 ```sh
-artnet2dmx -d /dev/ttyS2 -u 0 -R 50 -t 5
+iris -d /dev/ttyS2 -u 0 -R 50 -t 5
 ```
 
 | Option | Meaning | Default |
@@ -77,7 +77,7 @@ artnet2dmx -d /dev/ttyS2 -u 0 -R 50 -t 5
 | `-v` | log packets | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
-in [systemd/artnet2dmx.service](systemd/artnet2dmx.service).
+in [systemd/iris.service](systemd/iris.service).
 
 ## Not implemented
 

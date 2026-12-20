@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 # Adjust the UART and the universe. -t 5 goes dark 5 s after Art-Net stops.
-ExecStart=/usr/local/bin/artnet2dmx -d /dev/ttyS2 -u 0 -R 50 -t 5
+ExecStart=/usr/local/bin/iris -d /dev/ttyS2 -u 0 -R 50 -t 5
 Restart=on-failure
 RestartSec=2
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Functional tests for artnet2dmx, using a pseudo terminal as the UART.
+"""Functional tests for iris, using a pseudo terminal as the UART.
 
 The program runs with -b (break made by a 0x00 byte at a slow baud rate), so a
 frame on the pty reads: 0x00 (break), 0x00 (start code), then the channels.
@@ -15,7 +15,7 @@ import sys
 import time
 import unittest
 
-BIN = os.path.join(os.path.dirname(__file__), "..", "artnet2dmx")
+BIN = os.path.join(os.path.dirname(__file__), "..", "iris")
 HDR = b"Art-Net\x00"
 
 

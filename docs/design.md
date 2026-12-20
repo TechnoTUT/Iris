@@ -5,11 +5,11 @@
 ```
  lighting software                  Milk-V Duo                        fixtures
  (dmxctl, QLC+, ...)   Art-Net      ┌───────────────────────┐ UART   ┌────────┐ RS-485
- ───────────────────▶  UDP 6454 ──▶ │ artnet2dmx (Linux)    │ ─────▶ │ driver │ ──────▶ XLR
+ ───────────────────▶  UDP 6454 ──▶ │ iris (Linux)          │ ─────▶ │ driver │ ──────▶ XLR
         over USB (NCM) or Ethernet  └───────────────────────┘ 250k   └────────┘
 ```
 
-`artnet2dmx` receives ArtDmx packets, keeps the latest 512 channels of one
+`iris` receives ArtDmx packets, keeps the latest 512 channels of one
 Art-Net Port-Address, and sends them as a DMX512 frame at a fixed rate (40 Hz by
 default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it.
 

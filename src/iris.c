@@ -1,7 +1,7 @@
-// artnet2dmx: receives Art-Net (ArtDmx) on UDP and sends one universe as
+// iris: receives Art-Net (ArtDmx) on UDP and sends one universe as
 // DMX512 on a UART that drives an RS-485 transmitter.
 //
-//   artnet2dmx -d /dev/ttyS2 -u 0
+//   iris -d /dev/ttyS2 -u 0
 //
 // Linux only (uses termios2 for the 250000 baud rate and the break ioctls).
 #define _GNU_SOURCE
