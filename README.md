@@ -15,6 +15,12 @@ through an RS-485 transmitter on a UART. It is meant for
 dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
 ```
 
+## Thanks to TOPPERS
+
+The [small core part](smallcore/README.md) runs on **TOPPERS/ASP3**, the
+real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
+the TOPPERS Project and to everyone who has worked on ASP3.
+
 ## Status
 
 | Part | State |
@@ -88,7 +94,7 @@ sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
 [smallcore/](smallcore/README.md) sends the DMX frames from the Duo's small
 core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
-feeds it. Thank you to the TOPPERS Project.
+feeds it.
 
 ## License
 
