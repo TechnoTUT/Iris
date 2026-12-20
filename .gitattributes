@@ -1,0 +1,5 @@
+# Keeps the language statistics of GitHub to the code of this repository:
+# the ASP3 target code is derived from upstream (see its LICENSE), and
+# dmxprobe is a test tool for the bench.
+dmx-core/duo/target/** linguist-vendored
+dmx-core/tools/** linguist-vendored
