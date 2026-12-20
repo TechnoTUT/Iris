@@ -1,3 +1,5 @@
+# Copyright: TOPPERS Project contributors of the file this follows; see ../LICENSE.
+# Changed for duo-asp3 from upstream's polarfire_soc_kit_gcc/target.cmake.
 # Milk-V Duo (CV1800B), small core C906L. Based on upstream's PolarFire SoC
 # target and chip definitions.
 set(TARGETDIR ${ASP3_TARGET_DIR})

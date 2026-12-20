@@ -6,6 +6,7 @@
 // Serial commands (115200 baud):
 //   m  measure the signal on GPIO4
 //   l  count level changes on GPIO4 for 200 ms
+//   d  print the first pulse widths on GPIO4
 //   c  self check: send a known 250000 baud frame on GPIO18 and measure it
 //      (needs no wiring)
 #include <Arduino.h>
@@ -173,6 +174,29 @@ static void lineStats() {
                 (unsigned)changes, 100.0f * high / samples, us(longestLow));
 }
 
+// The first 24 pulse widths on the line, whatever the signal is (up to 2 s).
+static void rawPulses() {
+  const uint32_t t0 = ESP.getCycleCount();
+  uint32_t last = level(INPUT_PIN), at = t0;
+  int n = -1;
+  float w[24];
+  uint8_t lv[24];
+  while (n < 24 && ESP.getCycleCount() - t0 < 2000000u * CYCLES_PER_US) {
+    const uint32_t v = level(INPUT_PIN), now = ESP.getCycleCount();
+    if (v == last) continue;
+    if (n >= 0) {
+      w[n] = us(now - at);
+      lv[n] = last;
+    }
+    n++;
+    at = now;
+    last = v;
+  }
+  Serial.print("pulses (level:us):");
+  for (int i = 0; i < n; i++) Serial.printf(" %d:%.1f", lv[i], w[i]);
+  Serial.println();
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(INPUT_PIN, INPUT_PULLUP);
@@ -184,6 +208,9 @@ void loop() {
   switch (Serial.read()) {
     case 'm':
       report(capture(INPUT_PIN, nullptr));
+      break;
+    case 'd':
+      rawPulses();
       break;
     case 'l':
       lineStats();

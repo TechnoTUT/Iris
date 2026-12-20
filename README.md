@@ -58,3 +58,35 @@ trixie the `microchip-icicle-kit` machine printed nothing.
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
 4. DMX on UART2.
 5. Shared memory with Linux.
+
+## Thanks to TOPPERS
+
+This project runs on **TOPPERS/ASP3**, the real-time kernel of the
+[TOPPERS Project](https://www.toppers.jp/), with its ITRON-style API. Thank you
+to the TOPPERS Project and to everyone who has worked on ASP3, in particular
+the Embedded and Real-Time Systems Laboratory of Nagoya University.
+
+The kernel is used through
+[toppers/asp3_core](https://github.com/toppers/asp3_core). Its RISC-V core
+part, its PolarFire SoC port, its porting test and its CI made the port to the
+C906L possible: the files in `duo/target/` are copied from that port and
+changed.
+
+## License
+
+ASP3, and the files in `duo/target/` derived from it, are under the
+[TOPPERS license](https://www.toppers.jp/license.html); the full text with the
+copyright notices is in [duo/target/LICENSE](duo/target/LICENSE), and each
+file's header governs that file.
+
+```
+Copyright (C) 2000-2003 by Embedded and Real-Time Systems Laboratory
+                            Toyohashi Univ. of Technology, JAPAN
+Copyright (C) 2003-2026 by Embedded and Real-Time Systems Laboratory
+            Graduate School of Information Science, Nagoya Univ., JAPAN
+Copyright (C) 2022-2024 by Embedded and Real-Time Systems Laboratory
+                Graduate School of Informatics, Nagoya Univ., JAPAN
+Copyright (C) 2015 by FUJI SOFT INCORPORATED, JAPAN
+```
+
+No license has been chosen yet for the other files of this repository.
