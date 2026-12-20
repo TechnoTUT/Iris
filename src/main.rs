@@ -7,6 +7,7 @@
 
 mod artnet;
 mod cli;
+mod settings;
 mod shm;
 mod sys;
 mod uart;
@@ -16,6 +17,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use cli::Config;
+use settings::Settings;
 
 enum Output {
     Uart(uart::Uart),
@@ -60,6 +62,9 @@ struct Node {
     dmx: [u8; 512],
     last_rx: Instant,
     packets: u32,
+    settings: Settings,
+    /// From the command line.
+    default: Settings,
 }
 
 impl Node {
@@ -74,7 +79,7 @@ impl Node {
                 address,
                 sequence,
                 data,
-            }) if address == c.universe => {
+            }) if address == self.settings.universe => {
                 self.dmx = [0; 512]; // a short packet means a short universe
                 self.dmx[..data.len()].copy_from_slice(data);
                 self.last_rx = Instant::now();
@@ -84,15 +89,42 @@ impl Node {
                 }
             }
             Some(artnet::Packet::Poll) => self.answer_poll(c, from),
+            Some(artnet::Packet::Address(address)) => {
+                self.program(c, &address);
+                self.answer_poll(c, from);
+            }
             _ => {}
+        }
+    }
+
+    fn program(&mut self, c: &Config, address: &artnet::Address) {
+        let before = self.settings.clone();
+        self.settings.apply(address, &self.default);
+        if self.settings == before {
+            return; // nothing to write to the SD card
+        }
+        if self.settings.universe != before.universe {
+            self.dmx = [0; 512]; // the old universe is no longer ours
+        }
+        sys::log(format_args!(
+            "ArtAddress: universe {}, name {}",
+            self.settings.universe,
+            String::from_utf8_lossy(&self.settings.name)
+        ));
+        if let Some(path) = &c.state {
+            if let Err(e) = self.settings.save(path, &self.default) {
+                sys::log(format_args!("{}: {e}", path.display()));
+            }
         }
     }
 
     fn answer_poll(&self, c: &Config, mut to: SocketAddr) {
         let reply = artnet::poll_reply(
-            c.universe,
+            self.settings.universe,
             c.port,
-            &c.name,
+            &self.settings.name,
+            &self.settings.long_name,
+            self.settings != self.default,
             sys::first_ipv4().octets(),
             self.packets,
         );
@@ -109,7 +141,21 @@ fn run(c: &Config, mut output: Output, socket: UdpSocket) {
     let period = Duration::from_secs(1) / c.rate_hz;
     let timeout = Duration::from_secs(c.timeout_s.into());
     let mut next_frame = Instant::now();
+    let default = Settings {
+        universe: c.universe,
+        name: c.name.clone(),
+        long_name: artnet::LONG_NAME.into(),
+    };
+    let settings = match &c.state {
+        Some(path) => Settings::load(path, &default).unwrap_or_else(|e| {
+            sys::log(format_args!("{}: {e}", path.display()));
+            default.clone()
+        }),
+        None => default.clone(),
+    };
     let mut node = Node {
+        settings,
+        default,
         socket,
         dmx: [0; 512],
         last_rx: next_frame,

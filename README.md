@@ -44,7 +44,8 @@ As of 2026-12-21.
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
 | Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
 | Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
-| Start at boot | Not set up: the image does not install or start `iris`. |
+| Start at boot | With [the service](#start-at-boot), checked on a Duo with `-S`: it starts after a reboot. The image does not install it. |
+| `ArtAddress` | On a Duo over the LAN, with [tools/artaddress.py](tools/artaddress.py): universe and name changed, kept over a reboot. Not tried with other Art-Net software. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
 | Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). The LED itself seen lit during an Art-Net run (2026-12-21). Off (no DMX being sent) not checked. |
@@ -111,17 +112,45 @@ belongs to the small core and only `-S` works.
 | `-t SEC` | send zeros after SEC seconds without Art-Net | hold the last frame |
 | `-R PRIO` | SCHED_FIFO priority | normal scheduling |
 | `-p PORT` | UDP port | 6454 |
-| `-n NAME` | name in ArtPollReply | `dmx-gateway` |
+| `-n NAME` | name in ArtPollReply | `Iris` |
 | `-v` | log packets | off |
+| `-s FILE` | keep what `ArtAddress` changes (universe, names) across restarts | forgotten on exit |
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
 in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
 `-S /dev/mem` for a `DMX_CORE=small` image.
 
+## Start at boot
+
+[systemd/iris.service](systemd/iris.service) is for an image built with
+`DMX_CORE=small` (with `DMX_CORE=linux`, change `-S /dev/mem` to
+`-d /dev/ttyS2`). From this directory, with the board on USB:
+
+```sh
+make riscv64
+scp -O iris-riscv64 root@192.168.42.1:/usr/local/bin/iris
+scp -O systemd/iris.service root@192.168.42.1:/etc/systemd/system/
+ssh root@192.168.42.1 'systemctl daemon-reload && systemctl enable --now iris'
+```
+
+## Changing the universe over the network
+
+The universe and the node names can be changed with Art-Net's `ArtAddress`,
+from software that sends it, or with the script here:
+
+```sh
+tools/artaddress.py 192.168.10.122 --universe 1 --name stage-left
+tools/artaddress.py 192.168.10.122 --reset     # back to the -u value
+```
+
+The service keeps the setting in `/var/lib/iris/state`. Like the rest of
+Art-Net this has no authentication: anyone who reaches UDP 6454 can change it.
+
 ## Not implemented
 
-sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
+sACN, RDM, more than one universe and `ArtSync`. Of `ArtAddress`, only the
+universe and the names are obeyed, not the commands (merge, failsafe, LEDs).
 
 ## dmx-core
 
