@@ -15,13 +15,19 @@ through an RS-485 transmitter on a UART. It is meant for
 dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
 ```
 
+## Thanks to TOPPERS
+
+The [small core part](smallcore/README.md) runs on **TOPPERS/ASP3**, the
+real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
+the TOPPERS Project and to everyone who has worked on ASP3.
+
 ## Status
 
 | Part | State |
 |---|---|
-| `iris` (Art-Net in, DMX frames out) | Written. 7 tests pass on a pseudo terminal. Cross-built for riscv64 and started on a Duo; the error paths were checked there. |
-| Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
-| UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
+| `iris` (Art-Net in, DMX frames out) | Written in Rust. 9 unit tests and 8 tests against the binary (pseudo terminal, shared memory) pass on x86_64. With `-S`, run on a Duo and checked on the UART pin (2026-12-20). Driving a UART from Linux (`-d`) has not been tried on a Duo with the Rust version. |
+| Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet. Built; **the output after the transceiver is not measured and no fixture is tried**. |
+| UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; the signal on the TX pin is measured, with Linux sending (the C version, [docs/design.md](docs/design.md#baud-rate)) and with the small core sending ([smallcore/](smallcore/README.md)). |
 | DMX timing on real hardware | Measured on the UART pin: **250000 baud**, with the UART clock change of milkv-duo-debian; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |
 
 So this is a design plus working software, not a finished product. The first
@@ -38,18 +44,18 @@ real test (logic analyzer on the UART) decides how much more is needed.
 
 ## Build and test
 
-On a Linux computer:
+On a Linux computer with [Rust](https://rustup.rs/):
 
 ```sh
 make          # builds ./iris
-make test     # runs the tests (needs python3)
+make test     # cargo test, then tests against the binary (needs python3)
 ```
 
-For the Duo (riscv64, static), use a cross compiler such as Debian's
-`gcc-riscv64-linux-gnu` with `libc6-dev-riscv64-cross`:
+For the Duo (riscv64, static), no cross toolchain is needed:
 
 ```sh
-make riscv64  # builds ./iris-riscv64
+rustup target add riscv64gc-unknown-linux-musl   # once
+make riscv64                                     # builds ./iris-riscv64
 ```
 
 Put the binary on the Duo (the image from
@@ -88,7 +94,7 @@ sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
 [smallcore/](smallcore/README.md) sends the DMX frames from the Duo's small
 core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
-feeds it. Thank you to the TOPPERS Project.
+feeds it.
 
 ## License
 

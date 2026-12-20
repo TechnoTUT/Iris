@@ -1,0 +1,6 @@
+# Static binary for the Duo, linked with the linker that ships with rustc:
+# no cross toolchain is needed.
+[target.riscv64gc-unknown-linux-musl]
+linker = "rust-lld"
+# This target links dynamically unless told otherwise.
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-self-contained=yes"]

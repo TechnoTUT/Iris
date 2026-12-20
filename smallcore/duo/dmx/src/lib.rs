@@ -23,7 +23,7 @@ mod regs {
     pub const CLK_BYP_0: usize = 0x0300_2030;
     pub const DIV_CLK_CAM0_200: usize = 0x0300_20a8;
 
-    /// Shared with Linux, see `iris.c`.
+    /// Shared with Linux, see `src/shm.rs` of iris.
     pub const SHM_MAGIC: usize = 0x83ff_e000;
     pub const SHM_SEQ: usize = 0x83ff_e004;
     pub const SHM_CHANNELS: usize = 0x83ff_e008;
