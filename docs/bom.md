@@ -58,11 +58,11 @@ header [100167](https://akizukidenshi.com/catalog/g/g100167/) for the board, and
 [125047](https://akizukidenshi.com/catalog/g/g125047/) in place of the reference 5.1 ohm. Ethernet was tested
 on a Duo with a jack; details are in the linked document.
 
-## Phase 2 option (not built)
+## Phase 2 option
 
 | Option | Parts | Status |
 |---|---|---|
-| Timing-critical output on the small core | None (software only) | See [design.md](design.md#phases). |
+| Timing-critical output on the small core | None (software only) | See [smallcore/](../smallcore/README.md). |
 
 ## Power
 

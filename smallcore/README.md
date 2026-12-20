@@ -1,69 +1,47 @@
-# duo-asp3
+# Small core: DMX512 from the C906L
 
-TOPPERS/ASP3 on the small core (C906L) of the Milk-V Duo (64MB, CV1800B), with
-the application in Rust. The goal is to send DMX512 from the small core while
-Linux keeps the network.
+TOPPERS/ASP3 on the small core of the Milk-V Duo (64MB, CV1800B), with the DMX
+task in Rust. Linux keeps the network: `iris -S /dev/mem` writes the channel
+values to shared memory at 0x83ffe000 (the layout is defined twice, in
+`../src/iris.c` and `duo/dmx/src/lib.rs`: change both), and the small core
+sends them on UART2 (header pin 6).
 
-## State
+Measured on a board (2026-12-20, pin 6, `tools/dmxprobe`): 40 frames/s, 4.000
+us per bit, 513 slots, break 122 to 124 us, mark after break 27 us (16 us
+asked), no framing errors; values sent as ArtDmx over USB appear on the pin and
+are zero after `iris` stops. **Not tried with the RS-485 transceiver or a
+fixture.** If `iris` is killed, the last frame keeps being sent.
 
-Steps 1 and 2 are done: a Rust task under ASP3 runs on QEMU, woken each second
-by `dly_tsk`. On the Duo the steps 3a to 3d run.
+## Build and run
+
+Needs podman, `rustup target add riscv64gc-unknown-none-elf`, and a
+[milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) tree built
+with `DMX_CORE=small` (its SDK build tree is used to make `fip.bin`; set `SDK`
+if it is not `~/milkv/work/duo-buildroot-sdk`). Use a spare SD card.
 
 ```sh
 git submodule update --init
-rustup target add riscv64gc-unknown-none-elf
-./run-qemu.sh      # needs podman
+duo/dmx/build.sh          # build/dmx/fip.bin
+duo/dmx/build.sh pattern  # build/dmx-pattern/fip.bin: a fixed test pattern
+duo/run-on-board.sh build/dmx/fip.bin
 ```
 
-- `app/`: the Rust application (`src/lib.rs`), its task table (`app.cfg`) and
-  the service calls it uses (`src/asp3.rs`). The `itron` crate is not used: its
-  0.1.9 declares `HRTCNT` as 64 bits, which is 32 bits in this kernel.
-- `run-qemu.sh` links the Rust library into one relocatable object first; given
-  as a library it comes after the kernel and its service calls do not resolve.
+## The port
 
-The kernel is [toppers/asp3_core](https://github.com/toppers/asp3_core), a
-submodule, unmodified. It is under the TOPPERS license, not MIT.
+`duo/target/` (given with `ASP3_TARGET_DIR`; the submodule is not modified) is
+upstream's PolarFire SoC port changed for the C906L: hart 0, CLINT at
+0x74000000 with `rdtime` for mtime and 32-bit mtimecmp writes, PLIC context 0
+at 0x70000000, linked at 0x83f40000, caches left off, no serial port (the
+low-level log goes to memory, see `cv1800b_duo.h`). `duo/test-porting.sh` runs
+upstream's porting test: 6/6 passed on a board. Interrupts other than the timer
+have not been tried.
 
-The container is Ubuntu 26.04, as upstream's: with the QEMU 10.0 of Debian
-trixie the `microchip-icicle-kit` machine printed nothing.
+Notes from the bring-up:
 
-## Plan
-
-1. ASP3 on QEMU (PolarFire SoC, RV64GC). Done.
-2. A Rust task on QEMU (`riscv64gc-unknown-none-elf`, matching the vendor
-   FreeRTOS build's `rv64imafdc`/`lp64d`). Done.
-3. On the board, in stages (`duo/make-fip.sh` needs the SDK build tree of
-   milkv-duo-debian; use a spare SD card):
-   - 3a. `duo/blink/build.sh`: a bare blinker on GP0, no ASP3. Runs on a
-     board: the LED blinks. U-Boot puts
-     the pad back to IIC0_SCL after the small core has started, so the pad
-     function has to be set again later.
-   - 3b. `duo/blink-asp3/build.sh`: ASP3 with a task that toggles the LED
-     without the timer. Runs on a board: the kernel initializes and the task's
-     counter advances. The timer interrupt is exercised by 3c.
-
-     The target is `duo/target/` (given with `ASP3_TARGET_DIR`), copied from
-     upstream's PolarFire SoC port and changed: hart 0, CLINT at 0x74000000 with
-     `rdtime` for mtime and 32-bit mtimecmp writes, PLIC context 0 at
-     0x70000000, linked at 0x83f40000, caches left off, no serial port (the
-     low-level log goes to memory, see `cv1800b_duo.h`).
-   - 3c. `duo/blink-rust/build.sh`: a Rust task with `dly_tsk`. Runs on a
-     board: 20 toggles in 10.006 s of kernel time, so the timer interrupt
-     works.
-   - 3d. Upstream's porting test: `duo/test-porting.sh`, then
-     `duo/run-on-board.sh build/test-porting/fip.bin`. On a board: 6/6 passed.
-     The output goes to memory; there is still no serial console.
-
-   The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
-   timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
-4. DMX on UART2: `duo/dmx/build.sh` (`pattern` for a fixed test pattern).
-   Needs milkv-duo-debian built with `DMX_CORE=small`. Measured on a board
-   (2026-12-20, header pin 6, `tools/dmxprobe`): 40 frames/s, 4.000 us per bit,
-   513 slots, break 122 to 124 us, mark after break 27 us (16 us asked), no
-   framing errors. Not tried with the RS-485 transceiver or a fixture.
-5. Shared memory with Linux: `iris -S /dev/mem` writes the channels at
-   0x83ffe000. Runs on the board: values sent as ArtDmx over USB appear on the
-   pin, and are zero after `iris` stops.
+- U-Boot sets pads again after the small core has started, so the DMX task sets
+  the pad function for every frame.
+- The `itron` crate is not used: its 0.1.9 declares `HRTCNT` as 64 bits, which
+  is 32 bits in this kernel.
 
 ## Thanks to TOPPERS
 
@@ -95,6 +73,6 @@ Copyright (C) 2022-2024 by Embedded and Real-Time Systems Laboratory
 Copyright (C) 2015 by FUJI SOFT INCORPORATED, JAPAN
 ```
 
-The other files of this repository are under the MIT license
-([LICENSE](LICENSE)). It does not cover `duo/target/` or the `asp3_core`
+The other files are under the MIT license of this repository
+([../LICENSE](../LICENSE)). It does not cover `duo/target/` or the `asp3_core`
 submodule.

@@ -11,11 +11,14 @@ case "${1:-}" in
 esac
 cargo build --release --quiet --manifest-path duo/dmx/Cargo.toml \
   --target riscv64gc-unknown-none-elf --target-dir duo/dmx/target/$out $features
-podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core -e OUT=$out duo-asp3 sh -c '
+podman build -q -t iris-smallcore docker >/dev/null
+podman run --rm -v "$PWD:/work:Z" -w /work/asp3_core -e OUT=$out iris-smallcore sh -c '
   set -e
   B=/work/build/$OUT
   mkdir -p $B
-  # One relocatable object, so that it precedes libasp3 (see run-qemu.sh).
+  # One relocatable object, so that it precedes libasp3; given as a
+  # library it comes after the kernel and its service calls do not resolve.
+  # Every Rust symbol that app.cfg names needs its own -u here.
   riscv64-unknown-elf-ld -r -u dmx_task -o $B/rust.o \
     /work/duo/dmx/target/$OUT/riscv64gc-unknown-none-elf/release/libdmx.a
   cmake -S /work/asp3_core -B $B -G Ninja \

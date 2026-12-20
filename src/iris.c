@@ -55,6 +55,7 @@ struct cfg {
 
 // Frame handed to the Duo's small core, which drives the UART (duo-asp3). The
 // block is in the memory reserved for that core. seq is odd while data changes.
+// The same layout is in smallcore/duo/dmx/src/lib.rs.
 #define SHM_PHYS 0x83ffe000UL
 #define SHM_SIZE 4096
 #define SHM_MAGIC 0x31584d44U // "DMX1"

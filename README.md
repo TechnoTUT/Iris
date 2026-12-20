@@ -75,7 +75,7 @@ iris -d /dev/ttyS2 -u 0 -R 50 -t 5
 | `-p PORT` | UDP port | 6454 |
 | `-n NAME` | name in ArtPollReply | `dmx-gateway` |
 | `-v` | log packets | off |
-| `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see duo-asp3) | off |
+| `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [smallcore/](smallcore/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
 in [systemd/iris.service](systemd/iris.service).
@@ -84,6 +84,16 @@ in [systemd/iris.service](systemd/iris.service).
 
 sACN, RDM, more than one universe, `ArtSync` and `ArtAddress`.
 
+## Small core
+
+[smallcore/](smallcore/README.md) sends the DMX frames from the Duo's small
+core (C906L) with [TOPPERS/ASP3](https://www.toppers.jp/) and Rust; `iris -S`
+feeds it. Thank you to the TOPPERS Project.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+`smallcore/duo/target/` is derived from TOPPERS/ASP3 and is under the
+[TOPPERS license](smallcore/duo/target/LICENSE), not MIT; the same holds for
+the `smallcore/asp3_core` submodule.
