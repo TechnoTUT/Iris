@@ -45,6 +45,7 @@ As of 2026-12-21.
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
 | Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
 | Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
+| HTTP API | On a Duo over USB, with curl: the settings read and the universe changed. Not reached over the LAN, where the firewall in between does not pass the port. |
 | Start at boot | With [the service](#start-at-boot), checked on a Duo with `-S`: it starts after a reboot. The image does not install it. |
 | `ArtAddress` | On a Duo over the LAN, with [tools/artaddress.py](tools/artaddress.py): universe and name changed, kept over a reboot. Not tried with other Art-Net software. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
