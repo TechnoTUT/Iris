@@ -1,7 +1,8 @@
 # Bill of materials
 
-Parts with an Akizuki code are the ones bought for the first build. The DMX
-output of that build has not been tested yet. Check each datasheet (supply
+Parts with an Akizuki code are the ones bought for the first build. That build
+is wired; its DMX output has not been measured after the transceiver or tried
+with a fixture. Check each datasheet (supply
 range, logic levels, pinout) before you buy or solder. No prices are given
 because they change; the quantities are for one gateway.
 
@@ -20,6 +21,9 @@ because they change; the quantities are for one gateway.
 | 7 | 1 | Perfboard [Akizuki 100518](https://akizukidenshi.com/catalog/g/g100518/) and tinned wire [Akizuki 102220](https://akizukidenshi.com/catalog/g/g102220/) | Short wires; the signal is 250 kbit/s. |
 | 7a | 2 | 1x20 female header, [Akizuki 103077](https://akizukidenshi.com/catalog/g/g103077/) | The Duo plugs into them. |
 | 8 | 1 | Enclosure | Optional but recommended for events. |
+
+The optional status LED on GP0 takes one LED and a 240 ohm resistor
+([wiring](wiring.md#connections)).
 
 ## Recommended additions
 

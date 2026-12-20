@@ -14,6 +14,19 @@ values, short packets, another universe, `-c`, `-t`, and zeros after it stops.
 **The output after the RS-485 transceiver is not measured, and no fixture is
 tried.** If `iris` is killed, the last frame keeps being sent.
 
+## Status LED
+
+An LED on header pin 1 (GP0), with a series resistor (240 ohm) to GND.
+
+| LED | Meaning |
+|---|---|
+| Off | No DMX is being sent. |
+| Lit | DMX is being sent, but no Art-Net has arrived for 4.5 s. |
+| Blinking (2 Hz) | DMX is being sent and `iris -S` is receiving ArtDmx for its universe. |
+
+If the small core itself stops, the LED stays as it was. `iris -d` (Linux
+driving the UART) does not use the LED.
+
 ## Build and run
 
 Needs podman, `rustup target add riscv64gc-unknown-none-elf`, and a

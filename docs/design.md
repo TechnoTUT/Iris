@@ -13,15 +13,19 @@
 Art-Net Port-Address, and sends them as a DMX512 frame at a fixed rate (40 Hz by
 default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it.
 
+With `-S`, `iris` does not drive the UART: it writes the channels to shared
+memory, and the [small core](../smallcore/README.md) sends the frames.
+
 ## Phases
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Linux user-space program, UART as the DMX transmitter | Program written and tested on a pseudo terminal. **Not yet run against real hardware.** |
-| 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a board, measured on the pin ([smallcore/](../smallcore/README.md)). No fixture yet. |
+| 1 | Linux user-space program, UART as the DMX transmitter | Written. The C version was measured on the UART pin of a Duo; the Rust version has not driven a UART on a Duo yet. |
+| 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a Duo, measured on the pin ([smallcore/](../smallcore/README.md)). |
 
-Phase 1 is enough for a first rig. Phase 2 only matters if the timing of phase 1
-turns out to be too loose (see below).
+Neither has been measured after the RS-485 transceiver or tried with a fixture.
+Phase 1 needs no second firmware; phase 2 gives steadier break and
+mark-after-break times.
 
 ## DMX512 timing
 
@@ -102,10 +106,11 @@ five solder pads (41 to 45). Options:
 
 ## Test plan for real hardware
 
-1. Wire the transceiver (see [wiring.md](wiring.md)), no fixture yet.
-2. Logic analyzer on DI (Duo pin 6): measure bit time (4.00 us), break length
-   and mark-after-break. Decide between the options under *Baud rate*.
-3. Analyzer or scope on the XLR output: check polarity and levels.
-4. One fixture, then a chain with termination.
-5. Run for hours at 40 Hz and watch for flicker (timing jitter shows up as
+Done: the transceiver is wired, and the bit time, break and mark-after-break
+are measured on the UART TX pin (Duo pin 6). Left:
+
+1. The [checks before a fixture](wiring.md#checks-before-you-connect-a-fixture).
+2. Analyzer or scope on the XLR output: check polarity and levels.
+3. One fixture, then a chain with termination.
+4. Run for hours at 40 Hz and watch for flicker (timing jitter shows up as
    glitches on cheap fixtures).

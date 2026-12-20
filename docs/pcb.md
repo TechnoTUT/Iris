@@ -84,3 +84,4 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
 5. Decide whether to add an isolated RS-485 stage for live events.
 6. Ethernet works with a hand-wired jack (see milkv-duo-debian); check the
    carrier's pair routing against that wiring.
+7. Add the optional status LED on GP0 ([wiring.md](wiring.md)).

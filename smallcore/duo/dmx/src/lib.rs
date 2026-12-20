@@ -19,6 +19,12 @@ mod regs {
 
     /// Pad function of SD1_D2, header pin 6: 2 is UART2_TX.
     pub const PINMUX_SD1_D2: usize = 0x0300_1090;
+    /// Pad function of IIC0_SCL, header pin 1 (GP0): 3 is XGPIOA[28].
+    pub const PINMUX_IIC0_SCL: usize = 0x0300_104c;
+    /// GPIOA data and direction.
+    pub const GPIOA_DR: usize = 0x0302_0000;
+    pub const GPIOA_DDR: usize = 0x0302_0004;
+
     pub const CLK_EN_1: usize = 0x0300_2004;
     pub const CLK_BYP_0: usize = 0x0300_2030;
     pub const DIV_CLK_CAM0_200: usize = 0x0300_20a8;
@@ -27,6 +33,8 @@ mod regs {
     pub const SHM_MAGIC: usize = 0x83ff_e000;
     pub const SHM_SEQ: usize = 0x83ff_e004;
     pub const SHM_CHANNELS: usize = 0x83ff_e008;
+    /// ArtDmx packets `iris` has taken.
+    pub const SHM_RECEIVED: usize = 0x83ff_e00c;
     pub const SHM_DATA: usize = 0x83ff_e010;
 
     /// Status page, see `cv1800b_duo.h`.
@@ -47,6 +55,14 @@ const UART2_CLOCKS: u32 = 3 << 18;
 /// disppll / 9, mux input 1: what milkv-duo-debian sets.
 const CLOCK_132MHZ: u32 = 0x0009_0109;
 const SHM_VALID: u32 = 0x3158_4d44; // "DMX1"
+
+/// The status LED, on GP0.
+const LED: u32 = 1 << 28;
+/// Blink for this long after the last ArtDmx. A controller may repeat an
+/// unchanged frame only every 4 s.
+const ACTIVE_FRAMES: u32 = 4_500_000 / PERIOD_US as u32;
+/// On and off times of the blink: 250 ms each.
+const BLINK_FRAMES: u32 = 250_000 / PERIOD_US as u32;
 
 const TICKS_PER_US: u64 = 25; // rdtime
 const BREAK_US: u64 = 120;
@@ -149,6 +165,36 @@ fn take_shared(frame: &mut [u8; 513], channels: &mut usize) {
     *channels = n;
 }
 
+/// The pad and the direction are set every time, as U-Boot sets the pad to
+/// I2C0 after this core has started. Linux must leave GPIOA alone: the other
+/// bits are kept by reading and writing back.
+fn set_led(on: bool) {
+    write(regs::PINMUX_IIC0_SCL, 3);
+    write(regs::GPIOA_DDR, read(regs::GPIOA_DDR) | LED);
+    let other = read(regs::GPIOA_DR) & !LED;
+    write(regs::GPIOA_DR, if on { other | LED } else { other });
+}
+
+/// Whether Art-Net is arriving, from the packet count of `iris`.
+struct Activity {
+    received: u32,
+    /// Frames since the count last changed.
+    quiet: u32,
+}
+
+impl Activity {
+    /// Called once a frame. 0 is a count with nothing received.
+    fn update(&mut self, received: u32) -> bool {
+        if received != self.received && received != 0 {
+            self.quiet = 0;
+        } else {
+            self.quiet = self.quiet.saturating_add(1);
+        }
+        self.received = received;
+        self.quiet < ACTIVE_FRAMES
+    }
+}
+
 fn send(frame: &[u8]) -> bool {
     // The line must be idle before the break.
     if !wait_for(50_000, || read(regs::LSR) & LSR_TEMT != 0) || !set_lcr(LCR_8N2 | LCR_BREAK) {
@@ -176,8 +222,14 @@ pub extern "C" fn dmx_task(_exinf: isize) {
     let mut sent: u32 = 0;
     let mut ready = false;
 
+    let mut activity = Activity {
+        received: 0,
+        quiet: ACTIVE_FRAMES,
+    };
+
     // A block left over from before a warm reboot is not a frame.
     write(regs::SHM_MAGIC, 0);
+    write(regs::SHM_RECEIVED, 0);
     if cfg!(feature = "pattern") {
         frame[1..10].copy_from_slice(&[1, 2, 4, 8, 16, 32, 64, 128, 0]);
     }
@@ -190,6 +242,7 @@ pub extern "C" fn dmx_task(_exinf: isize) {
         if !clock_ready() {
             ready = false;
             write(regs::STATUS_STATE, STATE_NO_CLOCK);
+            set_led(false);
         } else {
             if !ready {
                 ready = uart_init();
@@ -203,9 +256,13 @@ pub extern "C" fn dmx_task(_exinf: isize) {
                 sent = sent.wrapping_add(1);
                 write(regs::STATUS_COUNTER, sent);
                 write(regs::STATUS_STATE, STATE_SENDING);
+                // Lit while DMX is sent, blinking while Art-Net arrives.
+                let blinking = activity.update(read(regs::SHM_RECEIVED));
+                set_led(!blinking || (sent / BLINK_FRAMES).is_multiple_of(2));
             } else {
                 ready = false;
                 write(regs::STATUS_STATE, STATE_UART_STUCK);
+                set_led(false);
             }
         }
 

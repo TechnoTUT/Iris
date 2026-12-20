@@ -12,7 +12,8 @@ through an RS-485 transmitter on a UART. It is meant for
 [dmxsim](https://github.com/TechnoTUT/dmxsim) (which receives it in a simulator).
 
 ```
-dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris       ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
+dmxctl / any Art-Net software ──UDP 6454──▶ Duo: iris ──UART──▶ RS-485 ──▶ XLR ──▶ fixtures
+                                            or:  iris -S ──shared memory──▶ small core ──UART──▶ RS-485
 ```
 
 ## Thanks to TOPPERS
@@ -23,15 +24,15 @@ the TOPPERS Project and to everyone who has worked on ASP3.
 
 ## Status
 
+As of 2026-12-20.
+
 | Part | State |
 |---|---|
-| `iris` (Art-Net in, DMX frames out) | Written in Rust. 9 unit tests and 8 tests against the binary (pseudo terminal, shared memory) pass on x86_64. With `-S`, run on a Duo and checked on the UART pin (2026-12-20). Driving a UART from Linux (`-d`) has not been tried on a Duo with the Rust version. |
-| Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet. Built; **the output after the transceiver is not measured and no fixture is tried**. |
-| UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; the signal on the TX pin is measured, with Linux sending (the C version, [docs/design.md](docs/design.md#baud-rate)) and with the small core sending ([smallcore/](smallcore/README.md)). |
-| DMX timing on real hardware | Measured on the UART pin: **250000 baud**, with the UART clock change of milkv-duo-debian; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |
-
-So this is a design plus working software, not a finished product. The first
-real test (logic analyzer on the UART) decides how much more is needed.
+| `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
+| Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
+| Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
+| Status LED on GP0 ([smallcore/](smallcore/README.md#status-led)) | Written; not yet checked on a Duo. |
+| RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
 
 ## Documents
 
@@ -65,8 +66,12 @@ which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/iris' < iri
 ## Use
 
 ```sh
-iris -d /dev/ttyS2 -u 0 -R 50 -t 5
+iris -d /dev/ttyS2 -u 0 -R 50 -t 5   # Linux drives the UART
+iris -S /dev/mem   -u 0 -R 50 -t 5   # the small core drives the UART
 ```
+
+Which one works depends on how the image was built: with `DMX_CORE=small`, UART2
+belongs to the small core and only `-S` works.
 
 | Option | Meaning | Default |
 |---|---|---|
@@ -84,7 +89,8 @@ iris -d /dev/ttyS2 -u 0 -R 50 -t 5
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [smallcore/](smallcore/README.md)) | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
-in [systemd/iris.service](systemd/iris.service).
+in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
+`-S /dev/mem` for a `DMX_CORE=small` image.
 
 ## Not implemented
 

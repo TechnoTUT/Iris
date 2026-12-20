@@ -4,11 +4,13 @@
 
 The same diagram as a picture: [hardware/wiring.png](../hardware/wiring.png).
 The parts are listed in [bom.md](bom.md).
+The diagram does not show the optional status LED; see the table.
 
 ## Connections
 
 | From | To | Note |
 |---|---|---|
+| Duo pin 1 (GP0) | 240 ohm resistor, LED, GND | Optional status LED, driven by the [small core](../smallcore/README.md#status-led). |
 | Duo pin 40 (VBUS, 5 V) | LTC485 pin 8 (VCC) | 4.75 to 5.25 V. Add 0.1 uF from pin 8 to pin 5. |
 | Duo pin 3 (GND) | LTC485 pin 5 (GND), XLR pin 1 | One common ground. |
 | Duo pin 6 (GP4, UART2 TX) | LTC485 pin 4 (DI) | 250 kbit/s. The 3.3 V output is above the part's 2 V input-high threshold. |
@@ -27,8 +29,16 @@ pins 4 and 5 unconnected.
 
 - With the Duo unpowered: no short between XLR pins 1, 2 and 3.
 - Powered: 5 V between LTC485 pin 8 and pin 5.
-- With the transmitter idle (DI high), OUT+ should be at least about 1.5 V above
-  OUT-. If the fixtures stay dark, swap the wires on XLR pins 2 and 3: reversed
+- Polarity: OUT+ follows DI, and the line is high when idle. The small core
+  never stops sending, so a meter shows an average. Send 255 on all 512
+  channels, which keeps the line high about 90 % of the time: OUT+ should then
+  read clearly above OUT-.
+
+  ```sh
+  python3 -c 'import socket;socket.socket(2,2).sendto(b"Art-Net\0\x00\x50\x00\x0e\x00\x00\x00\x00\x02\x00"+b"\xff"*512,("192.168.42.1",6454))'
+  ```
+
+  If the fixtures stay dark, swap the wires on XLR pins 2 and 3: reversed
   polarity does no harm.
 
 ## Safety
