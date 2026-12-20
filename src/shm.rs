@@ -17,6 +17,8 @@ const MAGIC: u32 = 0x3158_4d44; // "DMX1"
 const AT_MAGIC: usize = 0;
 const AT_SEQ: usize = 1;
 const AT_CHANNELS: usize = 2;
+/// ArtDmx packets taken so far. The small core blinks its LED while this changes.
+const AT_RECEIVED: usize = 3;
 const AT_DATA: usize = 4;
 
 /// The mapping lasts as long as the process.
@@ -79,11 +81,12 @@ impl Block {
     }
 
     /// Word accesses only: the mapping is uncached.
-    pub fn publish(&mut self, channels: usize, dmx: &[u8; 512]) {
+    pub fn publish(&mut self, channels: usize, received: u32, dmx: &[u8; 512]) {
         let seq = self.read(AT_SEQ) | 1;
         self.write(AT_SEQ, seq);
         barrier();
         self.write(AT_CHANNELS, channels as u32);
+        self.write(AT_RECEIVED, received);
         for (i, word) in dmx.as_chunks::<4>().0.iter().enumerate() {
             self.write(AT_DATA + i, u32::from_ne_bytes(*word));
         }

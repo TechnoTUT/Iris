@@ -3,6 +3,7 @@ J1,2,1x20 female header,2.54 mm socket strip (two pieces),THT 2.54 mm rows 17.78
 J2,1,1x5 female header,2.54 mm socket,THT 2.54 mm,generic,Takes a 1x5 male header soldered into the Duo's five Ethernet holes. Same x/y as those holes.
 J3,1,RJLD-260YC1,RJ45 jack with built-in transformer (10/100),manufacturer footprint (datasheet page 2),Akizuki 129472,Mount directly; the Akizuki DIP board is not needed on this PCB.
 R1 R2 R3 R4,4,5.1 ohm 1/4 W,carbon film resistor,THT axial 10.2 mm,generic,Akizuki does not list 5.1 ohm; 4.7 ohm (125047) is the nearest in stock.
+R6 R7,2,240 ohm 1/4 W,carbon film resistor,THT axial 10.2 mm,generic,For the two LEDs of the jack (about 5 mA each).
 U1,1,LTC485CN8#PBF,RS-485 transceiver,DIP-8,Akizuki 102792,VCC 4.75 to 5.25 V. A DIP-8 socket is optional.
 C1,1,0.1 uF,ceramic capacitor,THT 5.08 mm,generic,Close to U1 pins 8 and 5.
 C2,1,10 uF 16 V,electrolytic capacitor,THT radial 2.5 mm,generic,Optional bulk capacitor on VBUS.

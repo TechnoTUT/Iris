@@ -86,14 +86,17 @@ class SharedMemory(unittest.TestCase):
             def block():
                 with open(f.name, "rb") as g:
                     raw = g.read()
-                magic, seq, channels = struct.unpack_from("<III", raw)
-                return magic, seq, channels, raw[16:16 + 512]
+                magic, seq, channels, received = struct.unpack_from("<IIII", raw)
+                return magic, seq, channels, received, raw[16:16 + 512]
 
             try:
                 time.sleep(0.3)
+                self.assertEqual(block()[3], 0, "nothing received yet")
+                sock.sendto(artdmx(1, bytes([9])), ("127.0.0.1", port))  # other universe
                 sock.sendto(artdmx(0, bytes([1, 2, 3, 4])), ("127.0.0.1", port))
                 time.sleep(0.2)
-                magic, seq, channels, data = block()
+                magic, seq, channels, received, data = block()
+                self.assertEqual(received, 1)
                 self.assertEqual(magic, 0x31584D44)
                 self.assertEqual(seq % 2, 0)
                 self.assertEqual(channels, 24)
@@ -102,7 +105,7 @@ class SharedMemory(unittest.TestCase):
                 proc.terminate()
                 proc.wait(timeout=5)
                 sock.close()
-            self.assertEqual(block()[3], bytes(512))
+            self.assertEqual(block()[4], bytes(512))
 
 
 class Tests(unittest.TestCase):

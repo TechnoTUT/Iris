@@ -6,7 +6,7 @@ LTC485CN8 DMX output stage, and an RJ45 jack on the Duo's Ethernet pads.
 **Status: a design draft.** There is a schematic, a netlist, a bill of
 materials and a placement drawing. None of it has been captured in an EDA tool,
 so there has been no ERC or DRC, and no footprint files exist. Nothing has been
-built. The Ethernet half relies on [the Ethernet bring-up](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md),
+built. The Ethernet half relies on [the Ethernet bring-up](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md),
 which was tested on a Duo with a jack wired to the pads (not with this carrier board).
 
 | File | Content |
@@ -56,6 +56,9 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
   capacitor to chassis ground. TD-TCT, RD-TCT and pin 7 stay open. Footprints for
   two low-capacitance TVS (D1, D2) are optional; the Duo datasheet's reference
   design marks them NC. Do not put an SM712 on these lines.
+- **LEDs of the jack:** header pins 10 (GP7, link) and 9 (GP6, traffic) through
+  R6 and R7 (240 ohm) to the green and yellow LEDs, as in
+  [milkv-duo-debian: docs/ethernet.md](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md).
 - The jack goes on the PCB directly. The Akizuki DIP board is for breadboards
   and is not used here.
 
@@ -84,3 +87,4 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
 5. Decide whether to add an isolated RS-485 stage for live events.
 6. Ethernet works with a hand-wired jack (see milkv-duo-debian); check the
    carrier's pair routing against that wiring.
+7. Add the optional status LED on GP0 ([wiring.md](wiring.md)).

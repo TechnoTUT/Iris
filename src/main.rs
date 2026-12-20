@@ -35,21 +35,22 @@ impl Output {
         .ok()
     }
 
-    fn send(&mut self, c: &Config, dmx: &[u8; 512]) {
+    /// `received` counts the ArtDmx packets taken so far.
+    fn send(&mut self, c: &Config, received: u32, dmx: &[u8; 512]) {
         match self {
             Self::Uart(uart) => uart.send_frame(c, dmx),
-            Self::SmallCore(block) => block.publish(c.channels, dmx),
+            Self::SmallCore(block) => block.publish(c.channels, received, dmx),
         }
     }
 
     /// Leaves the lights dark.
-    fn blackout(mut self, c: &Config) {
+    fn blackout(mut self, c: &Config, received: u32) {
         let frames = match self {
             Self::Uart(_) => 3,
             Self::SmallCore(_) => 1, // the small core keeps sending it
         };
         for _ in 0..frames {
-            self.send(c, &[0; 512]);
+            self.send(c, received, &[0; 512]);
         }
     }
 }
@@ -124,14 +125,15 @@ fn run(c: &Config, mut output: Output, socket: UdpSocket) {
         let now = Instant::now();
         if now >= next_frame {
             let silent = !timeout.is_zero() && now.duration_since(node.last_rx) > timeout;
-            output.send(c, if silent { &[0; 512] } else { &node.dmx });
+            let dmx = if silent { &[0; 512] } else { &node.dmx };
+            output.send(c, node.packets, dmx);
             next_frame += period;
             if next_frame < now {
                 next_frame = now + period; // fell behind; do not burst
             }
         }
     }
-    output.blackout(c);
+    output.blackout(c, node.packets);
 }
 
 fn main() -> ExitCode {

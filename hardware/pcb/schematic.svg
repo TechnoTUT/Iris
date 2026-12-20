@@ -165,9 +165,12 @@
 <text x="574" y="579" font-size="12" text-anchor="start" fill="#000" font-weight="normal">2  TD-</text>
 <text x="574" y="624" font-size="12" text-anchor="start" fill="#000" font-weight="normal">1  TD+</text>
 <text x="574" y="650" font-size="11" text-anchor="start" fill="#555" font-weight="normal">4 TD-TCT, 5 RD-TCT, 7: leave open</text>
-<text x="800" y="470" font-size="11" text-anchor="start" fill="#555" font-weight="normal">LED pins 9 to 12:</text>
-<text x="800" y="486" font-size="11" text-anchor="start" fill="#555" font-weight="normal">not used in rev A</text>
-<text x="800" y="520" font-size="11" text-anchor="start" fill="#555" font-weight="normal">shield to GND</text>
+<text x="800" y="452" font-size="11" text-anchor="start" fill="#555" font-weight="normal">LEDs in the jack:</text>
+<text x="800" y="468" font-size="11" text-anchor="start" fill="#000" font-weight="normal">J1 pin 10 (GP7) - R6 240 - P9 green +</text>
+<text x="800" y="482" font-size="11" text-anchor="start" fill="#000" font-weight="normal">P10 green - to GND</text>
+<text x="800" y="496" font-size="11" text-anchor="start" fill="#000" font-weight="normal">J1 pin 9 (GP6) - R7 240 - P12 yellow +</text>
+<text x="800" y="510" font-size="11" text-anchor="start" fill="#000" font-weight="normal">P11 yellow - to GND</text>
+<text x="800" y="534" font-size="11" text-anchor="start" fill="#555" font-weight="normal">shield to GND</text>
 <text x="260" y="404" font-size="1" text-anchor="start" fill="#000" font-weight="normal"></text>
 <text x="850" y="600" font-size="11" text-anchor="start" fill="#555" font-weight="normal">RD = receive pair</text>
 <text x="850" y="616" font-size="11" text-anchor="start" fill="#555" font-weight="normal">TD = transmit pair</text>

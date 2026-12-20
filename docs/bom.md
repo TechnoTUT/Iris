@@ -1,7 +1,8 @@
 # Bill of materials
 
-Parts with an Akizuki code are the ones bought for the first build. The DMX
-output of that build has not been tested yet. Check each datasheet (supply
+Parts with an Akizuki code are the ones bought for the first build. That build
+is wired; its DMX output has not been measured after the transceiver or tried
+with a fixture. Check each datasheet (supply
 range, logic levels, pinout) before you buy or solder. No prices are given
 because they change; the quantities are for one gateway.
 
@@ -20,6 +21,9 @@ because they change; the quantities are for one gateway.
 | 7 | 1 | Perfboard [Akizuki 100518](https://akizukidenshi.com/catalog/g/g100518/) and tinned wire [Akizuki 102220](https://akizukidenshi.com/catalog/g/g102220/) | Short wires; the signal is 250 kbit/s. |
 | 7a | 2 | 1x20 female header, [Akizuki 103077](https://akizukidenshi.com/catalog/g/g103077/) | The Duo plugs into them. |
 | 8 | 1 | Enclosure | Optional but recommended for events. |
+
+The optional status LED on GP0 takes one LED and a 240 ohm resistor
+([wiring](wiring.md#connections)).
 
 ## Recommended additions
 
@@ -51,12 +55,13 @@ ground path.
 
 The Duo's Ethernet PHY is on solder pads 41 to 45. The parts for a jack, from
 the Akizuki catalog, are listed with the wiring in
-[milkv-duo-debian: docs/ethernet.md](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md):
+[milkv-duo-debian: docs/ethernet.md](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md):
 the pulse-transformer jack DIP kit [109374](https://akizukidenshi.com/catalog/g/g109374/),
 the jack RJLD-260YC1 [129472](https://akizukidenshi.com/catalog/g/g129472/) (bought separately), 1x40 pin
 header [100167](https://akizukidenshi.com/catalog/g/g100167/) for the board, and four 4.7 ohm 1/4 W resistors
 [125047](https://akizukidenshi.com/catalog/g/g125047/) in place of the reference 5.1 ohm. Ethernet was tested
 on a Duo with a jack; details are in the linked document.
+For the two LEDs of the jack add two 240 ohm resistors.
 
 ## Phase 2 option
 
