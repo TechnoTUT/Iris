@@ -69,6 +69,25 @@
   <text x="640" y="166" font-size="11" fill="#555">to XLR pin 3</text>
   <text x="640" y="272" font-size="11" fill="#555">to XLR pin 2</text>
 
+  <!-- TVS symbols: bidirectional, from each line to GND -->
+  <g stroke="#222" stroke-width="2" fill="none">
+    <polyline points="782,175 782,270" marker-start="url(#dot)"/>
+    <polyline points="752,245 752,270" marker-start="url(#dot)"/>
+    <path d="M745,270 h14 l-7,12 z M745,294 h14 l-7,-12 z" fill="#fff"/>
+    <path d="M741,286 l4,-4 h14 l4,-4"/>
+    <polyline points="752,294 752,308"/>
+    <path d="M775,270 h14 l-7,12 z M775,294 h14 l-7,-12 z" fill="#fff"/>
+    <path d="M771,286 l4,-4 h14 l4,-4"/>
+    <polyline points="782,294 782,308"/>
+    <polyline points="752,308 782,308"/>
+    <polyline points="767,308 767,316"/>
+    <polyline points="755,316 779,316"/>
+    <polyline points="759,321 775,321"/>
+    <polyline points="763,326 771,326"/>
+  </g>
+  <text x="734" y="297" text-anchor="end" font-size="11">left TVS2 (B), right TVS1 (A)</text>
+  <text x="734" y="311" text-anchor="end" font-size="11" fill="#555">to GND = XLR pin 1</text>
+
   <!-- TVS -->
   <rect x="630" y="330" width="160" height="88" rx="6" fill="#fff" stroke="#222"/>
   <text x="710" y="350" text-anchor="middle" font-size="13" font-weight="bold">TVS (optional)</text>
