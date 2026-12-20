@@ -6,8 +6,8 @@ LTC485CN8 DMX output stage, and an RJ45 jack on the Duo's Ethernet pads.
 **Status: a design draft.** There is a schematic, a netlist, a bill of
 materials and a placement drawing. None of it has been captured in an EDA tool,
 so there has been no ERC or DRC, and no footprint files exist. Nothing has been
-built. The Ethernet half depends on [the Ethernet bring-up](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md),
-which is itself untested on hardware.
+built. The Ethernet half relies on [the Ethernet bring-up](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md),
+which was tested on a Duo with a jack wired to the pads (not with this carrier board).
 
 | File | Content |
 |---|---|
@@ -82,5 +82,5 @@ The drawing's pin names match the schematic (J8: 1 RXN, 2 RXP, 3 GND, 4 TXN,
 3. Decide between the screw terminal and a PCB-mount XLR-3.
 4. Make the USB-C end of the Duo clear the board edge for the plug.
 5. Decide whether to add an isolated RS-485 stage for live events.
-6. Check Ethernet on a breadboarded or wired jack first. If the PHY does not
-   come up, the carrier is not worth building yet.
+6. Ethernet works with a hand-wired jack (see milkv-duo-debian); check the
+   carrier's pair routing against that wiring.
