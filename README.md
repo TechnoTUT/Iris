@@ -32,7 +32,15 @@ trixie the `microchip-icicle-kit` machine printed nothing.
 1. ASP3 on QEMU (PolarFire SoC, RV64GC). Done.
 2. A Rust task on QEMU (`riscv64gc-unknown-none-elf`, matching the vendor
    FreeRTOS build's `rv64imafdc`/`lp64d`). Done.
-3. A target for the C906L, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
+3. On the board, in stages (`duo/make-fip.sh` needs the SDK build tree of
+   milkv-duo-debian; use a spare SD card):
+   - 3a. `duo/blink/build.sh`: a bare blinker on GP0, no ASP3. Built, not yet
+     run.
+   - 3b. ASP3 with a task that toggles the LED without the timer.
+   - 3c. The Rust task with `dly_tsk`.
+   - 3d. Console output, then upstream's `test_porting`.
+
+   The target, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
 4. DMX on UART2.
 5. Shared memory with Linux.
