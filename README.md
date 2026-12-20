@@ -1,4 +1,8 @@
-# dmx-gateway
+# Iris
+
+Named after the Greek goddess of the rainbow, the bridge between heaven and
+earth: this gateway bridges the network and the lights, which mix their colours
+from RGB.
 
 An Art-Net to DMX512 gateway for the [Milk-V Duo](https://milkv.io/duo) (64MB,
 CV1800B). It receives Art-Net over the network and drives a DMX512 line
