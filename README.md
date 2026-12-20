@@ -32,7 +32,8 @@ small core.
 ## Thanks to TOPPERS
 
 [dmx-core](dmx-core/README.md) runs on **TOPPERS/ASP3**, the
-real-time kernel of the [TOPPERS Project](https://www.toppers.jp/). Thank you to
+real-time kernel of the [TOPPERS Project](https://www.toppers.jp/) (TOPPERS:
+Toyohashi OPen Platform for Embedded Real-time Systems). Thank you to
 the TOPPERS Project and to everyone who has worked on ASP3.
 
 ## Status
