@@ -25,7 +25,7 @@ the TOPPERS Project and to everyone who has worked on ASP3.
 
 | Part | State |
 |---|---|
-| `iris` (Art-Net in, DMX frames out) | Written in Rust. 8 unit tests and 8 tests against the binary (pseudo terminal, shared memory) pass on x86_64. The earlier C version ran on a Duo; the Rust version has not yet. |
+| `iris` (Art-Net in, DMX frames out) | Written in Rust. 9 unit tests and 8 tests against the binary (pseudo terminal, shared memory) pass on x86_64. The earlier C version ran on a Duo; the Rust version has not yet. |
 | Wiring, bill of materials | Designed around the LTC485CN8 and checked against its datasheet and the Duo datasheet; **not built or tested**. |
 | UART2 and pin mux on the Duo | Enabled in the milkv-duo-debian image. On a board, `/dev/ttyS2` exists and the pad mux reads function 2; **the signal on the pins is not measured**. |
 | DMX timing on real hardware | Measured on the UART pin: **250000 baud**, with the UART clock change of milkv-duo-debian; see [docs/design.md](docs/design.md#baud-rate). No fixture tried yet. |

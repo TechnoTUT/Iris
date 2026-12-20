@@ -6,8 +6,7 @@ use std::path::PathBuf;
 
 use crate::artnet;
 
-pub const USAGE: &str = "\
-  -d DEV    UART that drives the RS-485 transmitter (default /dev/ttyS2)
+pub const USAGE: &str = "  -d DEV    UART that drives the RS-485 transmitter (default /dev/ttyS2)
   -u N      Art-Net Port-Address to output, 0..32767 (default 0)
   -r HZ     DMX frame rate, 1..44 (default 40)
   -c N      channels sent per frame, 24..512 (default 512)
@@ -156,6 +155,11 @@ mod tests {
 
     fn run(args: &[&str]) -> Result<Config, Error> {
         parse(args.iter().map(OsString::from))
+    }
+
+    #[test]
+    fn every_option_line_of_the_usage_is_indented() {
+        assert!(USAGE.lines().all(|line| line.starts_with("  ")));
     }
 
     #[test]
