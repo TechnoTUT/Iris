@@ -6,13 +6,20 @@ Linux keeps the network.
 
 ## State
 
-Only step 1 is done: the upstream `sample1` runs on QEMU. Nothing runs on the
-Duo yet.
+Steps 1 and 2 are done: a Rust task under ASP3 runs on QEMU, woken each second
+by `dly_tsk`. Nothing runs on the Duo yet.
 
 ```sh
 git submodule update --init
+rustup target add riscv64gc-unknown-none-elf
 ./run-qemu.sh      # needs podman
 ```
+
+- `app/`: the Rust application (`src/lib.rs`), its task table (`app.cfg`) and
+  the service calls it uses (`src/asp3.rs`). The `itron` crate is not used: its
+  0.1.9 declares `HRTCNT` as 64 bits, which is 32 bits in this kernel.
+- `run-qemu.sh` links the Rust library into one relocatable object first; given
+  as a library it comes after the kernel and its service calls do not resolve.
 
 The kernel is [toppers/asp3_core](https://github.com/toppers/asp3_core), a
 submodule, unmodified. It is under the TOPPERS license, not MIT.
@@ -24,7 +31,7 @@ trixie the `microchip-icicle-kit` machine printed nothing.
 
 1. ASP3 on QEMU (PolarFire SoC, RV64GC). Done.
 2. A Rust task on QEMU (`riscv64gc-unknown-none-elf`, matching the vendor
-   FreeRTOS build's `rv64imafdc`/`lp64d`).
+   FreeRTOS build's `rv64imafdc`/`lp64d`). Done.
 3. A target for the C906L, outside the submodule (`ASP3_TARGET_DIR`): PLIC,
    timer, UART, linking at 0x83f40000 (768 KiB), cache handling. Blink a GPIO.
 4. DMX on UART2.
