@@ -3,8 +3,8 @@
 ![Wiring diagram](../hardware/wiring.svg)
 
 The same diagram as a picture: [hardware/wiring.png](../hardware/wiring.png).
+The PNG is older than the SVG: it does not show the GP0 status LED.
 The parts are listed in [bom.md](bom.md).
-The diagram does not show the optional status LED; see the table.
 
 ## Connections
 

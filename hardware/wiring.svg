@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" font-family="Helvetica, Arial, sans-serif" font-size="14">
   <title>dmx-gateway: Milk-V Duo to DMX512 output</title>
-  <desc>Duo header pins 40, 3 and 6 go to an LTC485CN8 RS-485 transceiver; its outputs go to a 3-pin XLR with a TVS diode and an optional termination resistor.</desc>
+  <desc>Duo header pin 1 drives an optional status LED through 240 ohm. Pins 40, 3 and 6 go to an LTC485CN8 RS-485 transceiver; its outputs go to a 3-pin XLR with a TVS diode and an optional termination resistor.</desc>
   <defs>
     <marker id="dot" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="3" fill="#222"/></marker>
   </defs>
@@ -115,6 +115,22 @@
     <polyline points="888,212 896,212"/>
   </g>
   <text x="860" y="348" text-anchor="middle" font-size="11" fill="#555">pin 1 = GND: join Duo pin 3</text>
+
+  <!-- Status LED on GP0 -->
+  <text x="48" y="433" font-size="13">pin 1   GP0 (status LED)</text>
+  <g stroke="#222" stroke-width="2" fill="none">
+    <polyline points="260,429 300,429" marker-start="url(#dot)"/>
+    <rect x="300" y="422" width="40" height="14" fill="#fff"/>
+    <polyline points="340,429 362,429"/>
+    <path d="M362,420 v18 l16,-9 z M378,420 v18"/>
+    <polyline points="378,429 420,429 420,442"/>
+    <polyline points="408,442 432,442"/>
+    <polyline points="413,448 427,448"/>
+    <polyline points="417,454 423,454"/>
+  </g>
+  <text x="320" y="416" text-anchor="middle" font-size="11" fill="#555">240 ohm</text>
+  <text x="371" y="416" text-anchor="middle" font-size="11" fill="#555">LED</text>
+  <text x="444" y="448" font-size="11" fill="#555">GND (join Duo pin 3); optional, driven by the small core</text>
 
   <!-- Legend -->
   <rect x="30" y="480" width="920" height="108" rx="6" fill="#f8f8f8" stroke="#bbb"/>

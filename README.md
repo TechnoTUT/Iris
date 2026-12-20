@@ -43,6 +43,17 @@ As of 2026-12-20.
 | [docs/bom.md](docs/bom.md) | Parts list, isolated option, test equipment |
 | [docs/pcb.md](docs/pcb.md) | Carrier board rev A (draft): schematic, netlist, BOM, placement |
 
+## The Duo's image
+
+[milkv-duo-debian](milkv-duo-debian) (a submodule) builds the Debian SD card
+image that this gateway runs on. For the small core output, build it with
+`DMX_CORE=small`:
+
+```sh
+git submodule update --init milkv-duo-debian
+cd milkv-duo-debian && DMX_CORE=small ./build.sh
+```
+
 ## Build and test
 
 On a Linux computer with [Rust](https://rustup.rs/):
@@ -60,7 +71,7 @@ make riscv64                                     # builds ./iris-riscv64
 ```
 
 Put the binary on the Duo (the image from
-[milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) runs Dropbear,
+[milkv-duo-debian](https://github.com/TechnoTUT/milkv-duo-debian) runs Dropbear,
 which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/iris' < iris-riscv64`).
 
 ## Use

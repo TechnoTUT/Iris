@@ -30,12 +30,14 @@ driving the UART) does not use the LED.
 ## Build and run
 
 Needs podman, `rustup target add riscv64gc-unknown-none-elf`, and a
-[milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) tree built
-with `DMX_CORE=small` (its SDK build tree is used to make `fip.bin`; set `SDK`
-if it is not `~/milkv/work/duo-buildroot-sdk`). Use a spare SD card.
+[milkv-duo-debian](https://github.com/TechnoTUT/milkv-duo-debian) tree built
+with `DMX_CORE=small`. It is the `milkv-duo-debian` submodule; its SDK build
+tree is used to make `fip.bin`, so set `SDK` to it. Use a spare SD card.
 
 ```sh
 git submodule update --init
+(cd ../milkv-duo-debian && DMX_CORE=small ./build.sh)   # the image, once
+export SDK=$PWD/../milkv-duo-debian/work/duo-buildroot-sdk
 duo/dmx/build.sh          # build/dmx/fip.bin
 duo/dmx/build.sh pattern  # build/dmx-pattern/fip.bin: a fixed test pattern
 duo/run-on-board.sh build/dmx/fip.bin

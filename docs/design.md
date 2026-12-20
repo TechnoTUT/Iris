@@ -73,7 +73,7 @@ Facts checked:
 - On a running Duo the registers for these pads (`0x03001090`, `0x03001094`) read
   `7` after boot, accept `2` and read it back. The values were put back to `7`.
 
-The [milkv-duo-debian](https://github.com/dodolia907/milkv-duo-debian) image
+The [milkv-duo-debian](https://github.com/TechnoTUT/milkv-duo-debian) image
 enables UART2 and sets the pad mux in its device tree (kernel patch `0015`).
 Checked on a board (2026-12-20): `/dev/ttyS2` exists and both mux registers read
 `2`. The signal on the pins has not been measured.
@@ -85,7 +85,7 @@ five solder pads (41 to 45). Options:
 
 | Option | How | State |
 |---|---|---|
-| Ethernet jack on the pads | An RJ45 jack with a built-in transformer on the Duo's Ethernet pads. Wiring and parts for the Akizuki jack kit are in [milkv-duo-debian: docs/ethernet.md](https://github.com/dodolia907/milkv-duo-debian/blob/main/docs/ethernet.md). | Tested on a Duo with a jack (2026-12-20): 100 Mbit/s full duplex, DHCP, SSH. The MAC address changes at every boot, so a DHCP reservation does not work. Art-Net over this link is not tested. |
+| Ethernet jack on the pads | An RJ45 jack with a built-in transformer on the Duo's Ethernet pads. Wiring and parts for the Akizuki jack kit are in [milkv-duo-debian: docs/ethernet.md](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md). | Tested on a Duo with a jack (2026-12-20): 100 Mbit/s full duplex, DHCP, SSH. The MAC address changes at every boot, so a DHCP reservation does not work. Art-Net over this link is not tested. |
 | USB network | The Duo's USB-C port is a USB NCM device (`192.168.42.1`). The lighting software runs on the computer the Duo is plugged into and sends Art-Net to the Duo. | Works in the image. The Duo then replaces a USB-DMX interface and appears as an Art-Net node on that one link. |
 | Another board | Duo 256M or Duo S (jack on the board) | Same software. |
 

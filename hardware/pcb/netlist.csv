@@ -57,6 +57,16 @@ RD_P,D2,1,DNP
 RD_N,R4,2,
 RD_N,J3,6,RD-
 RD_N,D2,2,DNP
+GP7,J1,10,GP7 (link LED)
+GP7,R6,1,
+LED_LINK,R6,2,
+LED_LINK,J3,9,green +
+GP6,J1,9,GP6 (traffic LED)
+GP6,R7,1,
+LED_ACT,R7,2,
+LED_ACT,J3,12,yellow +
+GND,J3,10,green -
+GND,J3,11,yellow -
 NC,U1,1,RO (leave open)
 NC,J3,4,TD-TCT (leave open)
 NC,J3,5,RD-TCT (leave open)
