@@ -72,6 +72,39 @@ class Gateway:
         self.sock.close()
 
 
+class SharedMemory(unittest.TestCase):
+    """-S with a regular file in place of /dev/mem."""
+
+    def test_publishes_frames_and_blacks_out_on_exit(self):
+        import tempfile
+        port = 17454 + os.getpid() % 1000
+        with tempfile.NamedTemporaryFile() as f:
+            proc = subprocess.Popen([BIN, "-S", f.name, "-c", "24", "-p", str(port)],
+                                    stderr=subprocess.DEVNULL)
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+
+            def block():
+                with open(f.name, "rb") as g:
+                    raw = g.read()
+                magic, seq, channels = struct.unpack_from("<III", raw)
+                return magic, seq, channels, raw[16:16 + 512]
+
+            try:
+                time.sleep(0.3)
+                sock.sendto(artdmx(0, bytes([1, 2, 3, 4])), ("127.0.0.1", port))
+                time.sleep(0.2)
+                magic, seq, channels, data = block()
+                self.assertEqual(magic, 0x31584D44)
+                self.assertEqual(seq % 2, 0)
+                self.assertEqual(channels, 24)
+                self.assertEqual(data[:6], bytes([1, 2, 3, 4, 0, 0]))
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+                sock.close()
+            self.assertEqual(block()[3], bytes(512))
+
+
 class Tests(unittest.TestCase):
     def test_frame_carries_artdmx_data(self):
         g = Gateway()

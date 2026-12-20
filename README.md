@@ -75,6 +75,7 @@ iris -d /dev/ttyS2 -u 0 -R 50 -t 5
 | `-p PORT` | UDP port | 6454 |
 | `-n NAME` | name in ArtPollReply | `dmx-gateway` |
 | `-v` | log packets | off |
+| `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART; not yet run on a board | off |
 
 On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
 in [systemd/iris.service](systemd/iris.service).

@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
@@ -49,6 +50,21 @@ struct cfg {
 	int port;
 	const char *name;
 	int verbose;
+	const char *shm; // NULL: drive the UART here; else publish for the small core
+};
+
+// Frame handed to the Duo's small core, which drives the UART (duo-asp3). The
+// block is in the memory reserved for that core. seq is odd while data changes.
+#define SHM_PHYS 0x83ffe000UL
+#define SHM_SIZE 4096
+#define SHM_MAGIC 0x31584d44U // "DMX1"
+
+struct shm_block {
+	volatile uint32_t magic;
+	volatile uint32_t seq;
+	volatile uint32_t channels;
+	volatile uint32_t reserved;
+	volatile uint32_t data[128]; // 512 channels, little-endian
 };
 
 static volatile sig_atomic_t g_stop;
@@ -137,6 +153,52 @@ static void send_frame(int fd, const struct cfg *c, const uint8_t *dmx)
 	}
 	write_all(fd, buf, (size_t)c->channels + 1);
 	drain(fd);
+}
+
+// The block at SHM_PHYS of /dev/mem, or at the start of a regular file (tests).
+static struct shm_block *shm_open_block(const char *path)
+{
+	int fd = open(path, O_RDWR | O_SYNC);
+	struct stat st;
+	off_t off = 0;
+	void *m;
+
+	if (fd < 0 || fstat(fd, &st) < 0) {
+		perror(path);
+		return NULL;
+	}
+	if (S_ISCHR(st.st_mode))
+		off = SHM_PHYS;
+	else if (ftruncate(fd, SHM_SIZE) < 0) {
+		perror("ftruncate");
+		return NULL;
+	}
+	m = mmap(NULL, SHM_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, off);
+	close(fd);
+	if (m == MAP_FAILED) {
+		perror("mmap");
+		return NULL;
+	}
+	return m;
+}
+
+// Word accesses only: the mapping is uncached.
+static void shm_publish(struct shm_block *b, const struct cfg *c, const uint8_t *dmx)
+{
+	uint32_t seq = b->seq | 1U;
+
+	b->seq = seq;
+	__sync_synchronize();
+	b->channels = (uint32_t)c->channels;
+	for (int i = 0; i < 128; i++) {
+		uint32_t w;
+
+		memcpy(&w, dmx + 4 * i, 4);
+		b->data[i] = w;
+	}
+	__sync_synchronize();
+	b->seq = seq + 1U;
+	b->magic = SHM_MAGIC;
 }
 
 // ---- Art-Net -----------------------------------------------------------
@@ -232,18 +294,21 @@ static void usage(const char *a0)
 		"  -R PRIO   use SCHED_FIFO with this priority (1..99)\n"
 		"  -p PORT   UDP port (default 6454)\n"
 		"  -n NAME   node short name in ArtPollReply (default dmx-gateway)\n"
-		"  -v        log to stderr\n",
+		"  -v        log to stderr\n"
+		"  -S PATH   do not drive a UART: hand the frames to the Duo's small core\n"
+		"            through shared memory (PATH is /dev/mem); -B, -M and -b are unused\n",
 		a0);
 }
 
 int main(int argc, char **argv)
 {
-	struct cfg c = { "/dev/ttyS2", 0, 40, 512, 120, 16, 0, 0, 0, ARTNET_PORT, "dmx-gateway", 0 };
+	struct cfg c = { "/dev/ttyS2", 0, 40, 512, 120, 16, 0, 0, 0, ARTNET_PORT, "dmx-gateway", 0, NULL };
 	uint8_t dmx[512] = { 0 }, pkt[1024], reply[POLLREPLY_LEN];
 	int opt, uart, sock, packets = 0;
+	struct shm_block *block = NULL;
 	int64_t next_frame, last_rx;
 
-	while ((opt = getopt(argc, argv, "d:u:r:c:B:M:bt:R:p:n:vh")) != -1) {
+	while ((opt = getopt(argc, argv, "d:u:r:c:B:M:bt:R:p:n:S:vh")) != -1) {
 		switch (opt) {
 		case 'd': c.dev = optarg; break;
 		case 'u': c.universe = atoi(optarg); break;
@@ -257,6 +322,7 @@ int main(int argc, char **argv)
 		case 'p': c.port = atoi(optarg); break;
 		case 'n': c.name = optarg; break;
 		case 'v': c.verbose = 1; break;
+		case 'S': c.shm = optarg; break;
 		default: usage(argv[0]); return opt == 'h' ? 0 : 2;
 		}
 	}
@@ -276,9 +342,14 @@ int main(int argc, char **argv)
 			perror("sched_setscheduler (continuing without)");
 		mlockall(MCL_CURRENT | MCL_FUTURE);
 	}
-	uart = uart_open(c.dev);
+	if (c.shm) {
+		block = shm_open_block(c.shm);
+		uart = -1;
+	} else {
+		uart = uart_open(c.dev);
+	}
 	sock = udp_open(c.port);
-	if (uart < 0 || sock < 0)
+	if ((c.shm ? !block : uart < 0) || sock < 0)
 		return 1;
 
 	last_rx = next_frame = now_ns();
@@ -326,7 +397,10 @@ int main(int argc, char **argv)
 			uint8_t zeros[512] = { 0 };
 			int silent = c.timeout_s > 0 && t - last_rx > (int64_t)c.timeout_s * 1000000000;
 
-			send_frame(uart, &c, silent ? zeros : dmx);
+			if (block)
+				shm_publish(block, &c, silent ? zeros : dmx);
+			else
+				send_frame(uart, &c, silent ? zeros : dmx);
 			next_frame += 1000000000 / c.rate_hz;
 			if (next_frame < t) // fell behind; do not burst
 				next_frame = t + 1000000000 / c.rate_hz;
@@ -335,9 +409,13 @@ int main(int argc, char **argv)
 
 	// Leave the lights dark: three frames of zeros.
 	memset(dmx, 0, sizeof dmx);
-	for (int i = 0; i < 3; i++)
-		send_frame(uart, &c, dmx);
-	close(uart);
+	if (block) {
+		shm_publish(block, &c, dmx); // the small core keeps sending it
+	} else {
+		for (int i = 0; i < 3; i++)
+			send_frame(uart, &c, dmx);
+		close(uart);
+	}
 	close(sock);
 	return 0;
 }
