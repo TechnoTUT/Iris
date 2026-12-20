@@ -85,7 +85,7 @@ five solder pads (41 to 45). Options:
 
 | Option | How | State |
 |---|---|---|
-| Ethernet jack on the pads | An RJ45 jack with a built-in transformer on the Duo's Ethernet pads. Wiring and parts for the Akizuki jack kit are in [milkv-duo-debian: docs/ethernet.md](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md). | Tested on a Duo with a jack (2026-12-20): 100 Mbit/s full duplex, DHCP, SSH. The MAC address changes at every boot, so a DHCP reservation does not work. Art-Net over this link is not tested. |
+| Ethernet jack on the pads | An RJ45 jack with a built-in transformer on the Duo's Ethernet pads. Wiring and parts for the Akizuki jack kit are in [milkv-duo-debian: docs/ethernet.md](https://github.com/TechnoTUT/milkv-duo-debian/blob/main/docs/ethernet.md). | Tested on a Duo with a jack (2026-12-20): 100 Mbit/s full duplex, DHCP, SSH. The image keeps the MAC address across reboots, so a DHCP reservation works. Art-Net (ArtDmx and ArtPoll) over this link was checked on 2026-12-21 with hand-made packets. |
 | USB network | The Duo's USB-C port is a USB NCM device (`192.168.42.1`). The lighting software runs on the computer the Duo is plugged into and sends Art-Net to the Duo. | Works in the image. The Duo then replaces a USB-DMX interface and appears as an Art-Net node on that one link. |
 | Another board | Duo 256M or Duo S (jack on the board) | Same software. |
 
