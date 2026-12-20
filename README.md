@@ -7,7 +7,7 @@ Linux keeps the network.
 ## State
 
 Steps 1 and 2 are done: a Rust task under ASP3 runs on QEMU, woken each second
-by `dly_tsk`. Nothing runs on the Duo yet.
+by `dly_tsk`. On the Duo only the bare blinker of step 3a has run.
 
 ```sh
 git submodule update --init
