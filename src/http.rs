@@ -1,6 +1,7 @@
 //! A small HTTP API to read and change the settings, meant for curl:
 //!
 //!   curl http://NODE/config
+//!   curl http://NODE/health
 //!   curl -X PUT -d universe=1 -d name=stage-left http://NODE/config
 //!
 //! Only GET and PUT: a web page of another origin cannot send PUT without the
@@ -31,11 +32,22 @@ pub struct Change {
     pub reset: bool,
 }
 
-/// One request for the main loop, which answers with the settings in force.
+/// What a request is for.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// The settings; `Some` for PUT, which changes them first.
+    Config(Option<Change>),
+    /// How the node is doing, see `Node::health`.
+    Health,
+}
+
+/// A status line and a JSON body.
+pub type Answer = (&'static str, String);
+
+/// One request for the main loop, which owns everything the answer needs.
 pub struct Request {
-    /// `None` for GET.
-    pub change: Option<Change>,
-    pub reply: Sender<Settings>,
+    pub kind: Kind,
+    pub reply: Sender<Answer>,
 }
 
 pub fn serve(port: u16) -> io::Result<Receiver<Request>> {
@@ -56,11 +68,11 @@ pub fn serve(port: u16) -> io::Result<Receiver<Request>> {
 fn handle(mut stream: TcpStream, requests: &Sender<Request>) -> io::Result<()> {
     stream.set_write_timeout(Some(DEADLINE))?;
     let (status, body) = match read_request(&mut stream)? {
-        Ok(change) => {
+        Ok(kind) => {
             let (reply, answer) = mpsc::channel();
-            match requests.send(Request { change, reply }) {
+            match requests.send(Request { kind, reply }) {
                 Ok(()) => match answer.recv_timeout(DEADLINE) {
-                    Ok(settings) => ("200 OK", json(&settings)),
+                    Ok(answer) => answer,
                     Err(_) => error("503 Service Unavailable", "busy"),
                 },
                 Err(_) => error("503 Service Unavailable", "stopping"),
@@ -79,7 +91,7 @@ fn handle(mut stream: TcpStream, requests: &Sender<Request>) -> io::Result<()> {
 type Refusal = (&'static str, &'static str);
 
 /// Reads until the request is complete, for `DEADLINE` at the most.
-fn read_request(stream: &mut TcpStream) -> io::Result<Result<Option<Change>, Refusal>> {
+fn read_request(stream: &mut TcpStream) -> io::Result<Result<Kind, Refusal>> {
     let until = Instant::now() + DEADLINE;
     let mut buffer = [0; MAX_REQUEST];
     let mut n = 0;
@@ -100,17 +112,23 @@ fn read_request(stream: &mut TcpStream) -> io::Result<Result<Option<Change>, Ref
 }
 
 /// `None` while more bytes are needed.
-fn parse(request: &[u8]) -> Option<Result<Option<Change>, Refusal>> {
+fn parse(request: &[u8]) -> Option<Result<Kind, Refusal>> {
     let end = request.windows(4).position(|w| w == b"\r\n\r\n")?;
     let head = String::from_utf8_lossy(&request[..end]);
     let mut lines = head.split("\r\n");
     let mut first = lines.next().unwrap_or("").split(' ');
     let (method, path) = (first.next().unwrap_or(""), first.next().unwrap_or(""));
+    if path == "/health" {
+        return Some(match method {
+            "GET" => Ok(Kind::Health),
+            _ => Err(("405 Method Not Allowed", "use GET")),
+        });
+    }
     if path != "/config" {
-        return Some(Err(("404 Not Found", "the only path is /config")));
+        return Some(Err(("404 Not Found", "the paths are /config and /health")));
     }
     match method {
-        "GET" => Some(Ok(None)),
+        "GET" => Some(Ok(Kind::Config(None))),
         "PUT" => {
             let length = lines
                 .filter_map(|l| l.split_once(':'))
@@ -120,7 +138,11 @@ fn parse(request: &[u8]) -> Option<Result<Option<Change>, Refusal>> {
                 return Some(Err(("400 Bad Request", "Content-Length is needed")));
             };
             let body = request.get(end + 4..end + 4 + length)?;
-            Some(form(body).map(Some).map_err(|m| ("400 Bad Request", m)))
+            Some(
+                form(body)
+                    .map(|c| Kind::Config(Some(c)))
+                    .map_err(|m| ("400 Bad Request", m)),
+            )
         }
         _ => Some(Err(("405 Method Not Allowed", "use GET or PUT"))),
     }
@@ -186,7 +208,7 @@ fn decode(value: &[u8]) -> Vec<u8> {
     out
 }
 
-fn string(value: &[u8]) -> String {
+pub fn string(value: &[u8]) -> String {
     let mut out = String::from("\"");
     for c in String::from_utf8_lossy(value).chars() {
         match c {
@@ -199,7 +221,7 @@ fn string(value: &[u8]) -> String {
     out
 }
 
-fn json(s: &Settings) -> String {
+pub fn json(s: &Settings) -> String {
     format!(
         "{{\"universe\":{},\"name\":{},\"long_name\":{}}}\n",
         s.universe,
@@ -208,7 +230,7 @@ fn json(s: &Settings) -> String {
     )
 }
 
-fn error(status: &'static str, message: &str) -> (&'static str, String) {
+fn error(status: &'static str, message: &str) -> Answer {
     (
         status,
         format!("{{\"error\":{}}}\n", string(message.as_bytes())),
@@ -219,7 +241,7 @@ fn error(status: &'static str, message: &str) -> (&'static str, String) {
 mod tests {
     use super::*;
 
-    fn put(body: &str) -> Option<Result<Option<Change>, Refusal>> {
+    fn put(body: &str) -> Option<Result<Kind, Refusal>> {
         parse(
             format!(
                 "PUT /config HTTP/1.1\r\nContent-Length: {}\r\n\r\n{body}",
@@ -231,7 +253,7 @@ mod tests {
 
     #[test]
     fn put_takes_a_form_body() {
-        let Some(Ok(Some(c))) = put("universe=32767&name=a+b%21") else {
+        let Some(Ok(Kind::Config(Some(c)))) = put("universe=32767&name=a+b%21") else {
             panic!("refused");
         };
         assert_eq!((c.universe, c.name), (Some(32767), Some(b"a b!".to_vec())));
@@ -256,7 +278,19 @@ mod tests {
     fn incomplete_requests_wait_and_other_methods_are_refused() {
         assert!(parse(b"GET /config HTTP/1.1\r\n").is_none());
         assert!(parse(b"PUT /config HTTP/1.1\r\nContent-Length: 9\r\n\r\nuni").is_none());
-        assert_eq!(parse(b"GET /config HTTP/1.1\r\n\r\n"), Some(Ok(None)));
+        assert_eq!(
+            parse(b"GET /config HTTP/1.1\r\n\r\n"),
+            Some(Ok(Kind::Config(None)))
+        );
+        assert_eq!(
+            parse(b"GET /health HTTP/1.1\r\n\r\n"),
+            Some(Ok(Kind::Health))
+        );
+        let put_health = parse(b"PUT /health HTTP/1.1\r\n\r\n");
+        assert!(matches!(
+            put_health,
+            Some(Err(("405 Method Not Allowed", _)))
+        ));
         let post = parse(b"POST /config HTTP/1.1\r\n\r\n");
         assert!(matches!(post, Some(Err(("405 Method Not Allowed", _)))));
         let other = parse(b"GET / HTTP/1.1\r\n\r\n");

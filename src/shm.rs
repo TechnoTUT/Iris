@@ -11,6 +11,11 @@ use std::ptr::{self, NonNull};
 
 const PHYSICAL: libc::off_t = 0x83ff_e000;
 const SIZE: usize = 4096;
+/// The page after the block is the small core's status page (dmx-core,
+/// `cv1800b_duo.h`), which this side only reads.
+const STATUS_AT: libc::off_t = SIZE as libc::off_t;
+const AT_FRAMES: usize = 0;
+const AT_STATE: usize = 3;
 const MAGIC: u32 = 0x3158_4d44; // "DMX1"
 
 // Offsets in words.
@@ -22,7 +27,15 @@ const AT_RECEIVED: usize = 3;
 const AT_DATA: usize = 4;
 
 /// The mapping lasts as long as the process.
-pub struct Block(NonNull<u32>);
+pub struct Block(NonNull<u32>, NonNull<u32>);
+
+/// What the small core says about itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Core {
+    /// Frames sent so far; changes while the core works.
+    pub frames: u32,
+    pub state: u32,
+}
 
 /// Orders the accesses as seen by the other core. The mapping of /dev/mem can
 /// be I/O memory, which `std::sync::atomic::fence` does not cover on RISC-V.
@@ -48,26 +61,40 @@ impl Block {
         let offset = if file.metadata()?.file_type().is_char_device() {
             PHYSICAL
         } else {
-            file.set_len(SIZE as u64)?;
+            file.set_len(2 * SIZE as u64)?;
             0
         };
-        // SAFETY: a new shared mapping at an address the kernel chooses.
-        let map = unsafe {
-            libc::mmap(
-                ptr::null_mut(),
-                SIZE,
-                libc::PROT_READ | libc::PROT_WRITE,
-                libc::MAP_SHARED,
-                file.as_raw_fd(),
-                offset,
-            )
+        let map = |offset, prot| {
+            // SAFETY: a new shared mapping at an address the kernel chooses.
+            let map = unsafe {
+                libc::mmap(
+                    ptr::null_mut(),
+                    SIZE,
+                    prot,
+                    libc::MAP_SHARED,
+                    file.as_raw_fd(),
+                    offset,
+                )
+            };
+            if map == libc::MAP_FAILED {
+                return Err(io::Error::last_os_error());
+            }
+            NonNull::new(map.cast()).ok_or_else(|| io::Error::other("mmap returned a null pointer"))
         };
-        if map == libc::MAP_FAILED {
-            return Err(io::Error::last_os_error());
+        Ok(Self(
+            map(offset, libc::PROT_READ | libc::PROT_WRITE)?,
+            map(offset + STATUS_AT, libc::PROT_READ)?,
+        ))
+    }
+
+    /// The small core's frame counter and state.
+    pub fn core(&self) -> Core {
+        // SAFETY: both offsets are inside the mapping of the status page.
+        let read = |at| unsafe { self.1.as_ptr().add(at).read_volatile() };
+        Core {
+            frames: read(AT_FRAMES),
+            state: read(AT_STATE),
         }
-        NonNull::new(map.cast())
-            .map(Self)
-            .ok_or_else(|| io::Error::other("mmap returned a null pointer"))
     }
 
     fn read(&self, at: usize) -> u32 {
