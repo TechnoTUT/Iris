@@ -46,9 +46,11 @@ As of 2026-12-21.
 | Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
 | Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
 | HTTP API | On a Duo over USB, with curl: the settings read and the universe changed. Not reached over the LAN, where the firewall in between does not pass the port. |
+| Health check ([`GET /health`](#health-check), NodeReport) | On a Duo over USB, with curl: `fault` (503) while the small core's firmware was not installed, then `idle` without Art-Net and `ok` with it. The NodeReport was read over USB with dmxctl (a draft there). Not tried over the LAN. |
+| The Duo's image | Built from the [submodule](#the-duos-image) at its current main, written to an SD card and booted (2026-12-21): `running`, the user LED off, the same MAC address and address after a reboot. The blinking while it boots was not watched. The image has neither `iris` nor the small core's firmware. |
 | Start at boot | With [the service](#start-at-boot), checked on a Duo with `-S`: it starts after a reboot. The image does not install it. |
 | `ArtAddress` | On a Duo over the LAN, with [tools/artaddress.py](tools/artaddress.py): universe and name changed, kept over a reboot. Not tried with other Art-Net software. |
-| Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin: 250000 baud, channel values, `-c`, `-t`, zeros on exit. |
+| Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin (2026-12-20): 250000 baud, channel values, `-c`, `-t`, zeros on exit. With the image of 2026-12-21 and a fresh `fip.bin` only the status page was read (frame counter moving, state `sending`); the pin was not measured again. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
 | Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). The LED itself seen lit during an Art-Net run (2026-12-21). Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
@@ -73,6 +75,11 @@ git submodule update --init milkv-duo-debian
 cd milkv-duo-debian && DMX_CORE=small ./build.sh
 ```
 
+The image holds neither `iris` nor the small core's firmware. Put `iris` on the
+Duo as in [Start at boot](#start-at-boot), and the firmware (`fip.bin`) as in
+[dmx-core/](dmx-core/README.md#build-and-run). Without the firmware, `iris -S`
+fills the shared memory and nothing is sent; `/health` says `fault`.
+
 ## Build and test
 
 On a Linux computer with [Rust](https://rustup.rs/):
@@ -90,8 +97,8 @@ make riscv64                                     # builds ./iris-riscv64
 ```
 
 Put the binary on the Duo (the image from
-[milkv-duo-debian](https://github.com/TechnoTUT/milkv-duo-debian) runs Dropbear,
-which has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/iris' < iris-riscv64`).
+[milkv-duo-debian](https://github.com/TechnoTUT/milkv-duo-debian) runs Dropbear
+and has no `scp`; use `ssh root@192.168.42.1 'cat > /usr/local/bin/iris && chmod 755 /usr/local/bin/iris' < iris-riscv64`).
 
 ## Use
 
@@ -120,9 +127,10 @@ belongs to the small core and only `-S` works.
 | `-w PORT` | serve the [HTTP API](#http-api) on this TCP port | off |
 | `-S PATH` | hand the frames to the Duo's small core through shared memory (`/dev/mem`) instead of driving a UART (see [dmx-core/](dmx-core/README.md)) | off |
 
-On exit (SIGINT or SIGTERM) it sends three frames of zeros. A systemd unit is
-in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
-`-S /dev/mem` for a `DMX_CORE=small` image.
+On exit (SIGINT or SIGTERM) it sends three frames of zeros; with `-S` it
+hands over one frame of zeros, which the small core then keeps sending. A
+systemd unit is in [systemd/iris.service](systemd/iris.service); it uses
+`-S /dev/mem`, so change it to `-d /dev/ttyS2` for a `DMX_CORE=linux` image.
 
 ## Start at boot
 
@@ -132,8 +140,8 @@ in [systemd/iris.service](systemd/iris.service); it uses `-d`, so change it to
 
 ```sh
 make riscv64
-scp -O iris-riscv64 root@192.168.42.1:/usr/local/bin/iris
-scp -O systemd/iris.service root@192.168.42.1:/etc/systemd/system/
+ssh root@192.168.42.1 'cat > /usr/local/bin/iris && chmod 755 /usr/local/bin/iris' < iris-riscv64
+ssh root@192.168.42.1 'cat > /etc/systemd/system/iris.service' < systemd/iris.service
 ssh root@192.168.42.1 'systemctl daemon-reload && systemctl enable --now iris'
 ```
 
@@ -176,11 +184,18 @@ curl -f http://192.168.10.122/health
 | `status` | HTTP | Meaning |
 | --- | --- | --- |
 | `ok` | 200 | Art-Net for the universe arrived within `-t` seconds (5 without `-t`), and the small core sends. |
-| `idle` | 200 | Nothing arrives for the universe. `reason` says so. The lights get zeros. |
+| `idle` | 200 | Nothing arrives for the universe. `reason` says so. With `-t`, the lights get zeros after that many seconds; without it the last frame is held. |
 | `fault` | 503 | With `-S`: the small core does not send (state `no_clock` or `uart_stuck`, or its frame counter stood still for 3 s). So `curl -f` and monitoring tools see a failure. |
 
-`core` is only there with `-S`. `last_artdmx_ms` is `null` before the first
-packet. The page is read-only, like `/config` it has no authentication.
+`core` is only there with `-S`; its `state` is `sending`, `no_clock`,
+`uart_stuck` or `unknown` (nothing has written the status page: the firmware is
+not running). `last_artdmx_ms` is `null` before the first packet. Only GET is
+accepted. Like `/config`, the page has no authentication.
+
+The same verdict is in the NodeReport of every `ArtPollReply`, so Art-Net
+software can read it without TCP: `#0001 [n] OK`, `#0001 [n] OK, no ArtDmx`
+or `#0002 [n] small core not sending`, where `n` counts the ArtDmx packets
+taken. On `fault` the output port's GoodOutputA is also 0.
 
 ## Not implemented
 

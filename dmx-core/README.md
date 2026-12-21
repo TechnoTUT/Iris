@@ -24,7 +24,9 @@ An LED on header pin 1 (GP0), with a series resistor (240 ohm) to GND.
 | Lit | DMX is being sent, but no Art-Net has arrived for 4.5 s. |
 | Blinking (2 Hz) | DMX is being sent and `iris -S` is receiving ArtDmx for its universe. |
 
-If the small core itself stops, the LED stays as it was. `iris -d` (Linux
+If the small core itself stops, the LED stays as it was. `iris` notices: it reads
+the status page (frame counter at 0x83fff000, state at 0x83fff00c: 1 clock not
+ready, 2 sending, 3 UART stuck) and reports a fault on `/health`. `iris -d` (Linux
 driving the UART) does not use the LED.
 
 ## Build and run

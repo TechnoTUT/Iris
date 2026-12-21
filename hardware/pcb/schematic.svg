@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Helvetica, Arial, sans-serif" font-size="13">
-<title>dmx-gateway carrier board, rev A schematic</title>
+<title>Iris carrier board, rev A schematic</title>
 <rect width="1200" height="760" fill="#fff"/>
-<text x="600" y="28" font-size="20" text-anchor="middle" fill="#000" font-weight="bold">dmx-gateway carrier board (rev A): schematic</text>
+<text x="600" y="28" font-size="20" text-anchor="middle" fill="#000" font-weight="bold">Iris carrier board (rev A): schematic</text>
 <rect x="20" y="45" width="1160" height="305" rx="8" fill="none" stroke="#bbb"/>
 <text x="34" y="66" font-size="14" text-anchor="start" fill="#000" font-weight="bold">DMX512 output</text>
 <rect x="40" y="90" width="170" height="200" rx="6" fill="#fff" stroke="#345"/>

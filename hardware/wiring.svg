@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" width="980" height="600" font-family="Helvetica, Arial, sans-serif" font-size="14">
-  <title>dmx-gateway: Milk-V Duo to DMX512 output</title>
+  <title>Iris: Milk-V Duo to DMX512 output</title>
   <desc>Duo header pin 1 drives an optional status LED through 240 ohm. Pins 40, 3 and 6 go to an LTC485CN8 RS-485 transceiver; its outputs go to a 3-pin XLR with a TVS diode and an optional termination resistor.</desc>
   <defs>
     <marker id="dot" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="3" fill="#222"/></marker>
   </defs>
   <rect width="980" height="600" fill="#fff"/>
-  <text x="490" y="30" text-anchor="middle" font-size="20" font-weight="bold">dmx-gateway wiring: Milk-V Duo (64MB) to DMX512 output</text>
+  <text x="490" y="30" text-anchor="middle" font-size="20" font-weight="bold">Iris wiring: Milk-V Duo (64MB) to DMX512 output</text>
 
   <!-- Duo -->
   <rect x="30" y="60" width="230" height="400" rx="8" fill="#eef4ff" stroke="#345"/>
