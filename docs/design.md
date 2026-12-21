@@ -11,7 +11,8 @@
 
 `iris` receives ArtDmx packets, keeps the latest 512 channels of one
 Art-Net Port-Address, and sends them as a DMX512 frame at a fixed rate (40 Hz by
-default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it.
+default, the rate `dmxctl` uses). It answers ArtPoll so controllers find it, and its settings can be changed with
+`ArtAddress` or over HTTP (see the [README](../README.md#changing-the-universe-over-the-network)).
 
 With `-S`, `iris` does not drive the UART: it writes the channels to shared
 memory, and the [small core](../dmx-core/README.md) sends the frames.
@@ -96,13 +97,20 @@ five solder pads (41 to 45). Options:
 - A packet shorter than 512 channels zeroes the channels after it. A short
   packet means a short universe.
 - Answers `ArtPoll` (0x2000) with a minimal `ArtPollReply` (239 bytes): one
-  output port, DMX512. The reply format was checked only by the tests in this
-  repository, not against a second Art-Net implementation.
-- When the program stops (SIGINT or SIGTERM) it sends three frames of zeros.
+  output port, DMX512. Status1 is 0xd0, or 0xe0 once the port-address was set
+  over the network. NodeReport follows the [health check](../README.md#health-check).
+  The reply format was checked only by the tests in this repository and with
+  dmxctl's reader, not against a second Art-Net implementation.
+- Answers `ArtAddress` (0x6000): the port-address and the two names are set.
+  Bit 7 of a switch byte programs that part of the port-address, `0x00` returns
+  it to the `-u` value and `0x7F` leaves it; an empty name is ignored. The reply
+  is an `ArtPollReply` to port 6454 of the sender. The commands (merge,
+  failsafe, LEDs) are not obeyed.
+- When the program stops (SIGINT or SIGTERM) it sends three frames of zeros
+  (with `-S`, one frame, which the small core keeps sending).
   With `-t SEC`, it also sends zeros when no Art-Net arrives for that long.
   Without `-t` the last frame is held, like HOLD mode on fixtures.
-- Not implemented: sACN, RDM, multiple universes or ports, `ArtAddress`,
-  `ArtSync`.
+- Not implemented: sACN, RDM, multiple universes or ports, `ArtSync`.
 
 ## Test plan for real hardware
 

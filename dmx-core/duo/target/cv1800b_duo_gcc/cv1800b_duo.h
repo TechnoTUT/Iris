@@ -15,6 +15,7 @@
  *   +0x000  counter of the application
  *   +0x004  start-up stage: 1 reset, 2 kernel initialized, 0xdead exit
  *   +0x008  length of the low-level log
+ *   +0x00c  state of the DMX task: 1 clock not ready, 2 sending, 3 UART stuck
  *   +0x100  low-level log text
  */
 #define DUO_STATUS_COUNTER  0x83fff000UL

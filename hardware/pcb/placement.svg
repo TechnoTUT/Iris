@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 850" width="920" height="850" font-family="Helvetica, Arial, sans-serif" font-size="12">
-<title>dmx-gateway carrier board, rev A placement (to scale, 10 px per mm)</title>
+<title>Iris carrier board, rev A placement (to scale, 10 px per mm)</title>
 <rect width="920" height="850" fill="#fff"/>
-<text x="460.0" y="24.0" font-size="16" text-anchor="middle" fill="#000" font-weight="bold">dmx-gateway carrier board (rev A): placement, top view, 84 x 68 mm</text>
+<text x="460.0" y="24.0" font-size="16" text-anchor="middle" fill="#000" font-weight="bold">Iris carrier board (rev A): placement, top view, 84 x 68 mm</text>
 <rect x="40.0" y="40.0" width="840.0" height="680.0" rx="12" fill="#e8f3e8" stroke="#264" stroke-width="2.5"/>
 <circle cx="75.0" cy="75.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
 <circle cx="845.0" cy="75.0" r="16.0" fill="#fff" stroke="#264" stroke-width="1.5"/>
