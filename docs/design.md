@@ -117,10 +117,10 @@ five solder pads (41 to 45). Options:
 
 Done: the transceiver is wired, and the bit time, break and mark-after-break
 are measured on the UART TX pin (Duo pin 6). One fixture
-lit steady through the transceiver (2026-12-22). Left:
+lit steady through the transceiver, also with the TVS diodes fitted
+(2026-12-22). Left:
 
 1. Analyzer or scope on the XLR output: check polarity and levels.
 2. A chain of fixtures with termination.
-3. The TVS diodes fitted.
-4. Run for hours at 40 Hz and watch for flicker (timing jitter shows up as
+3. Run for hours at 40 Hz and watch for flicker (timing jitter shows up as
    glitches on cheap fixtures).
