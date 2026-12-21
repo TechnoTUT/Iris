@@ -43,7 +43,7 @@ As of 2026-12-22.
 | Part | State |
 |---|---|
 | `iris` (Art-Net in, DMX frames out) | Written in Rust. Unit tests and tests against the binary (pseudo terminal, shared memory) pass on x86_64. |
-| Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. Not tried with dmxctl or other Art-Net software. |
+| Art-Net on a Duo | ArtDmx and the ArtPoll reply checked over USB and over the LAN, with hand-made packets. dmxctl lit a fixture through it over USB (2026-12-22). Not tried with other Art-Net software, or with dmxctl over the LAN. |
 | Ethernet jack | On a Duo: 100 Mbps link, address by DHCP, LEDs light. |
 | HTTP API | On a Duo over USB, with curl: the settings read and the universe changed. Not reached over the LAN, where the firewall in between does not pass the port. |
 | Health check ([`GET /health`](#health-check), NodeReport) | On a Duo over USB, with curl: `fault` (503) while the small core's firmware was not installed, then `idle` without Art-Net and `ok` with it. The NodeReport was read over USB with dmxctl (a draft there). Not tried over the LAN. |
