@@ -10,7 +10,7 @@ The parts are listed in [bom.md](bom.md).
 
 | From | To | Note |
 |---|---|---|
-| Duo pin 1 (GP0) | 240 ohm resistor, LED, GND | Optional status LED, driven by the [small core](../dmx-core/README.md#status-led). |
+| Duo pin 1 (GP0) | 240 ohm resistor, LED (anode to the resistor, cathode to GND), GND | Optional status LED, driven by the [small core](../dmx-core/README.md#status-led). |
 | Duo pin 40 (VBUS, 5 V) | LTC485 pin 8 (VCC) | 4.75 to 5.25 V. Add 0.1 uF from pin 8 to pin 5. |
 | Duo pin 3 (GND) | LTC485 pin 5 (GND), XLR pin 1 | One common ground. |
 | Duo pin 6 (GP4, UART2 TX) | LTC485 pin 4 (DI) | 250 kbit/s. The 3.3 V output is above the part's 2 V input-high threshold. |
