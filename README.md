@@ -38,7 +38,7 @@ the TOPPERS Project and to everyone who has worked on ASP3.
 
 ## Status
 
-As of 2026-12-21.
+As of 2026-12-22.
 
 | Part | State |
 |---|---|
@@ -53,7 +53,7 @@ As of 2026-12-21.
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin (2026-12-20): 250000 baud, channel values, `-c`, `-t`, zeros on exit. With the image of 2026-12-21 and a fresh `fip.bin` only the status page was read (frame counter moving, state `sending`); the pin was not measured again. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
 | Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). The LED itself seen lit during an Art-Net run (2026-12-21). Off (no DMX being sent) not checked. |
-| RS-485 output stage | Built. **The output after the transceiver is not measured, and no fixture is tried.** |
+| RS-485 output stage | Built on a breadboard. One fixture (a Stage Evolution TWINKLE BALL DMX, 8-channel mode) driven through it (2026-12-22): ArtDmx over USB set the dimmer and green, and the fixture stayed steady green. Only that one setting was watched. Until the ground of the LTC485 was wired straight to a Duo GND pin, the fixture showed that it received DMX but flickered in random colours ([wiring](docs/wiring.md#checks-before-you-connect-a-fixture)). Not measured on the line, not run for long, TVS diodes not fitted, no chain of fixtures. |
 
 ## Documents
 

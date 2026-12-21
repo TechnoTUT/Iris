@@ -27,6 +27,13 @@ pins 4 and 5 unconnected.
 
 ## Checks before you connect a fixture
 
+- Ground: run a wire straight from a Duo GND pin to LTC485 pin 5, and from
+  there to XLR pin 1 (and the status LED). On a breadboard, a ground rail that
+  is split in the middle or badly seated leaves the LTC485 floating: the
+  fixture still shows that it receives DMX, but flickers in random colours,
+  changes when the wires are touched, and the Duo may reset.
+- Address: read the start address on the fixture's display. A fixture set to
+  another address follows other channels, which can look like noise.
 - With the Duo unpowered: no short between XLR pins 1, 2 and 3.
 - Powered: 5 V between LTC485 pin 8 and pin 5.
 - Polarity: OUT+ follows DI, and the line is high when idle. The small core
