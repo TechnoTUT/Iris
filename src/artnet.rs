@@ -76,7 +76,19 @@ fn fill_text(field: &mut [u8], text: &[u8]) {
     field[..n].copy_from_slice(&text[..n]);
 }
 
+/// How the node is doing, for NodeReport.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Report {
+    Ok,
+    /// Nothing arrives for our universe.
+    Idle,
+    /// The output does not send.
+    Fault,
+}
+
 /// A minimal ArtPollReply: one output port, DMX512.
+// One argument for each field that changes; a struct would only move them.
+#[allow(clippy::too_many_arguments)]
 pub fn poll_reply(
     universe: u16,
     udp_port: u16,
@@ -85,6 +97,7 @@ pub fn poll_reply(
     programmed: bool,
     ip: [u8; 4],
     packets: u32,
+    report: Report,
 ) -> [u8; POLL_REPLY_LEN] {
     let mut r = [0; POLL_REPLY_LEN];
     r[..8].copy_from_slice(ID);
@@ -101,13 +114,18 @@ pub fn poll_reply(
     r[25] = 0x7f;
     fill_text(&mut r[26..44], short_name);
     fill_text(&mut r[44..108], long_name);
-    fill_text(
-        &mut r[108..172],
-        format!("#0001 [{packets:04}] OK").as_bytes(),
-    );
+    // "#code [count] text", with the codes of Art-Net 4 table 3: 0x0001 power
+    // on tests successful, 0x0002 hardware tests failed.
+    let text = match report {
+        Report::Ok => format!("#0001 [{packets:04}] OK"),
+        Report::Idle => format!("#0001 [{packets:04}] OK, no ArtDmx"),
+        Report::Fault => format!("#0002 [{packets:04}] small core not sending"),
+    };
+    fill_text(&mut r[108..172], text.as_bytes());
     r[173] = 1; // NumPorts
     r[174] = 0x80; // port 1: output, DMX512
-    r[182] = 0x80; // GoodOutputA: data is being transmitted
+                   // GoodOutputA: data is being transmitted
+    r[182] = if report == Report::Fault { 0 } else { 0x80 };
     r[190] = (universe & 0x0f) as u8; // SwOut
     r[200] = 0x00; // Style: StNode
     r[212] = 0x0e; // Status2: DHCP-capable, 15-bit port-address
@@ -180,11 +198,23 @@ mod tests {
             false,
             [192, 168, 42, 1],
             3,
+            Report::Ok,
         );
         assert_eq!((r[18], r[19], r[190]), (0x7a, 0x0b, 0x0c));
         assert_eq!(&r[10..16], &[192, 168, 42, 1, 0x36, 0x19]);
         assert_eq!(&r[26..43], &[b'x'; 17]);
         assert_eq!(r[43], 0);
         assert_eq!(&r[108..123], b"#0001 [0003] OK");
+        assert_eq!(r[182], 0x80);
+    }
+
+    #[test]
+    fn poll_reply_reports_idle_and_fault() {
+        let reply = |report| poll_reply(0, 6454, b"n", b"l", false, [0; 4], 7, report);
+        let idle = reply(Report::Idle);
+        assert_eq!(&idle[108..134], b"#0001 [0007] OK, no ArtDmx");
+        let fault = reply(Report::Fault);
+        assert_eq!(&fault[108..143], b"#0002 [0007] small core not sending");
+        assert_eq!(fault[182], 0, "GoodOutputA: nothing is transmitted");
     }
 }

@@ -164,6 +164,24 @@ curl -X PUT -d reset=1 http://192.168.10.122/config   # back to the -u value
 The keys are `universe`, `name`, `long_name` and `reset`. There is no
 authentication: anyone who reaches the port can change the settings.
 
+### Health check
+
+`GET /health` says whether the node is doing its job:
+
+```sh
+curl -f http://192.168.10.122/health
+{"status":"ok","uptime_s":412,"universe":0,"receiving":true,"artdmx_packets":9120,"last_artdmx_ms":18,"output":"small-core","core":{"state":"sending","moving":true,"frames":18304}}
+```
+
+| `status` | HTTP | Meaning |
+| --- | --- | --- |
+| `ok` | 200 | Art-Net for the universe arrived within `-t` seconds (5 without `-t`), and the small core sends. |
+| `idle` | 200 | Nothing arrives for the universe. `reason` says so. The lights get zeros. |
+| `fault` | 503 | With `-S`: the small core does not send (state `no_clock` or `uart_stuck`, or its frame counter stood still for 3 s). So `curl -f` and monitoring tools see a failure. |
+
+`core` is only there with `-S`. `last_artdmx_ms` is `null` before the first
+packet. The page is read-only, like `/config` it has no authentication.
+
 ## Not implemented
 
 sACN, RDM, more than one universe and `ArtSync`. Of `ArtAddress`, only the

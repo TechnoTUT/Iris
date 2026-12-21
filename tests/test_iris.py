@@ -114,6 +114,58 @@ class SharedMemory(unittest.TestCase):
             self.assertEqual(block()[4], bytes(512))
 
 
+class CoreHealth(unittest.TestCase):
+    """/health with a regular file as /dev/mem: the second page is the status page."""
+
+    def test_a_stalled_small_core_is_a_fault(self):
+        import json
+        import tempfile
+        import urllib.error
+        import urllib.request
+        port = 17454 + os.getpid() % 1000
+        web = 19454 + os.getpid() % 1000
+        url = "http://127.0.0.1:%d/health" % web
+        with tempfile.NamedTemporaryFile() as f:
+            f.truncate(8192)
+
+            def core(frames, state):
+                with open(f.name, "r+b") as g:
+                    g.seek(4096)
+                    g.write(struct.pack("<IIII", frames, 0, 0, state))
+
+            def health():
+                try:
+                    with urllib.request.urlopen(url, timeout=5) as r:
+                        return r.status, json.load(r)
+                except urllib.error.HTTPError as e:
+                    return e.code, json.load(e)
+
+            core(1, 2)
+            proc = subprocess.Popen([BIN, "-S", f.name, "-p", str(port), "-w", str(web)],
+                                    stderr=subprocess.DEVNULL)
+            try:
+                time.sleep(0.3)
+                for n in range(2, 6):  # the counter moves
+                    core(n, 2)
+                    time.sleep(0.1)
+                status, h = health()
+                self.assertEqual((status, h["status"], h["output"]), (200, "idle", "small-core"))
+                self.assertEqual((h["core"]["state"], h["core"]["moving"]), ("sending", True))
+                core(6, 3)  # stuck on the UART
+                time.sleep(0.1)  # the next frame
+                status, h = health()
+                self.assertEqual((status, h["status"], h["core"]["state"]), (503, "fault", "uart_stuck"))
+                core(7, 2)
+                time.sleep(0.1)
+                self.assertEqual(health()[0], 200)
+                time.sleep(3.3)  # the counter stands still
+                status, h = health()
+                self.assertEqual((status, h["status"], h["core"]["moving"]), (503, "fault", False))
+            finally:
+                proc.terminate()
+                proc.wait(timeout=5)
+
+
 class Tests(unittest.TestCase):
     def test_frame_carries_artdmx_data(self):
         g = Gateway()
@@ -256,6 +308,40 @@ class Tests(unittest.TestCase):
             with self.assertRaises(urllib.error.HTTPError) as refused:
                 put(b"universe=40000")
             self.assertEqual(refused.exception.code, 400)
+        finally:
+            g.close()
+
+    def test_health_follows_artnet(self):
+        import json
+        import urllib.request
+        port = 18454 + os.getpid() % 1000
+        url = "http://127.0.0.1:%d/health" % port
+        g = Gateway(extra=["-w", str(port), "-t", "1"])
+
+        def health():
+            with urllib.request.urlopen(url, timeout=5) as r:
+                return json.load(r)
+
+        try:
+            h = health()
+            self.assertEqual((h["status"], h["output"], h["last_artdmx_ms"]), ("idle", "uart", None))
+            self.assertNotIn("core", h)
+
+            def report():
+                g.send(artpoll())
+                return g.sock.recv(1024)[108:172].split(b"\0")[0]
+
+            self.assertEqual(report(), b"#0001 [0000] OK, no ArtDmx")
+            g.send(artdmx(1, bytes([5])))  # another universe is not ours
+            g.send(artdmx(0, bytes([5] * 24)))
+            time.sleep(0.2)
+            h = health()
+            self.assertEqual((h["status"], h["receiving"], h["artdmx_packets"]), ("ok", True, 1))
+            self.assertEqual(report(), b"#0001 [0001] OK")
+            time.sleep(1.3)  # longer than -t
+            h = health()
+            self.assertEqual((h["status"], h["receiving"]), ("idle", False))
+            self.assertGreater(h["last_artdmx_ms"], 1000)
         finally:
             g.close()
 
