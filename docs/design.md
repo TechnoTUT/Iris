@@ -24,7 +24,8 @@ memory, and the [small core](../dmx-core/README.md) sends the frames.
 | 1 | Linux user-space program, UART as the DMX transmitter | Written. The C version was measured on the UART pin of a Duo; the Rust version has not driven a UART on a Duo yet. |
 | 2 | Output from the Duo's small core (C906L): the big core keeps Art-Net and the network, the small core owns the UART timing | Runs on a Duo, measured on the pin ([dmx-core/](../dmx-core/README.md)). |
 
-Neither has been measured after the RS-485 transceiver or tried with a fixture.
+Phase 2 drove one fixture through the RS-485 transceiver (2026-12-22); neither
+is measured after the transceiver.
 Phase 1 needs no second firmware; phase 2 gives steadier break and
 mark-after-break times.
 
@@ -58,7 +59,7 @@ then exactly 33. Measured on a board (2026-12-20, GP4 before the transceiver,
 with an ESP32 whose self check is within 0.02 %): **4.000 us per bit, 250000
 baud**, 513 slots and no framing errors in 20 frames. The break was about 310 us
 (once 116 us) and the mark after break about 315 us (`-B 120 -M 16`, normal
-scheduling): within the minimums. No DMX fixture has been tried.
+scheduling): within the minimums. No DMX fixture has been tried with this output.
 
 ## Pins and the pin mux
 
@@ -115,10 +116,11 @@ five solder pads (41 to 45). Options:
 ## Test plan for real hardware
 
 Done: the transceiver is wired, and the bit time, break and mark-after-break
-are measured on the UART TX pin (Duo pin 6). Left:
+are measured on the UART TX pin (Duo pin 6). One fixture
+lit steady through the transceiver (2026-12-22). Left:
 
-1. The [checks before a fixture](wiring.md#checks-before-you-connect-a-fixture).
-2. Analyzer or scope on the XLR output: check polarity and levels.
-3. One fixture, then a chain with termination.
+1. Analyzer or scope on the XLR output: check polarity and levels.
+2. A chain of fixtures with termination.
+3. The TVS diodes fitted.
 4. Run for hours at 40 Hz and watch for flicker (timing jitter shows up as
    glitches on cheap fixtures).
