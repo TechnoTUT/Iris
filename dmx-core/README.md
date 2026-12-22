@@ -22,7 +22,7 @@ An LED on header pin 1 (GP0), with a series resistor (240 ohm) to GND.
 |---|---|
 | Off | No DMX is being sent. |
 | Lit | DMX is being sent, but no Art-Net has arrived for 4.5 s. |
-| Blinking (2 Hz) | DMX is being sent and `iris -S` is receiving ArtDmx for its universe. |
+| Blinking (20 Hz: on for one frame, off for the next) | DMX is being sent and `iris -S` is receiving ArtDmx for its universe. At 20 Hz the eye sees a flickering light rather than separate blinks. |
 
 If the small core itself stops, the LED stays as it was. `iris` notices: it reads
 the status page (frame counter at 0x83fff000, state at 0x83fff00c: 1 clock not

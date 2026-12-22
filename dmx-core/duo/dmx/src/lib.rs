@@ -61,8 +61,9 @@ const LED: u32 = 1 << 28;
 /// Blink for this long after the last ArtDmx. A controller may repeat an
 /// unchanged frame only every 4 s.
 const ACTIVE_FRAMES: u32 = 4_500_000 / PERIOD_US as u32;
-/// On and off times of the blink: 250 ms each.
-const BLINK_FRAMES: u32 = 250_000 / PERIOD_US as u32;
+/// On and off times of the blink, in frames: one frame each, so the LED
+/// changes with every frame sent (20 Hz at 40 frames a second).
+const BLINK_FRAMES: u32 = 1;
 
 const TICKS_PER_US: u64 = 25; // rdtime
 const BREAK_US: u64 = 120;
