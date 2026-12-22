@@ -38,7 +38,7 @@ the TOPPERS Project and to everyone who has worked on ASP3.
 
 ## Status
 
-As of 2026-12-22.
+As of 2026-12-23.
 
 | Part | State |
 |---|---|
@@ -51,6 +51,7 @@ As of 2026-12-22.
 | Start at boot | With [the service](#start-at-boot), checked on a Duo with `-S`: it starts after a reboot. The image does not install it. |
 | `ArtAddress` | On a Duo over the LAN, with [tools/artaddress.py](tools/artaddress.py): universe and name changed, kept over a reboot. Not tried with other Art-Net software. |
 | Output from the small core (`iris -S`) | Run on a Duo and checked on the UART TX pin (2026-12-20): 250000 baud, channel values, `-c`, `-t`, zeros on exit. With the image of 2026-12-21 and a fresh `fip.bin` only the status page was read (frame counter moving, state `sending`); the pin was not measured again. |
+| Long run | On a Duo with `-S` (2026-12-23): ArtDmx with fixed values, 30 packets a second over USB from a script, for 5 h 22 min without a break. `iris` did not restart and its RSS stayed at 0.8 MB. The small core sent 40 frames a second on average (766,866 frames) and stayed `sending`. There were no errors in the kernel log or the journal, and the board still had 31 MB of memory free at a load of 0.08. The fixture was not watched for the whole run. While the script ran, values sent from dmxctl had no effect: Iris does not merge sources, so the script's next packet replaced them. Once it stopped, dmxctl changed the fixture at once. |
 | Output from Linux (`iris -d`) | Measured on the pin with the earlier C version ([docs/design.md](docs/design.md#baud-rate)). Not tried on a Duo with the Rust version. |
 | Status LED on GP0 ([dmx-core/](dmx-core/README.md#status-led)) | Lit and blinking checked on a Duo by reading the GPIO register (2026-12-20). Blinking seen on the LED itself during an Art-Net run (2026-12-22). The earlier sighting of it lit (2026-12-21) does not count: the LED was in backwards and lit through a ground rail that was not connected to the Duo. Off (no DMX being sent) not checked. |
 | RS-485 output stage | Built on a breadboard. One fixture (a Stage Evolution TWINKLE BALL DMX, 8-channel mode) driven through it (2026-12-22): ArtDmx over USB set the dimmer and one of green, red and blue at a time, and the fixture stayed steady on each. Strobe, motor and programs were not tried. Until the ground of the LTC485 was wired straight to a Duo GND pin, the fixture showed that it received DMX but flickered in random colours ([wiring](docs/wiring.md#checks-before-you-connect-a-fixture)). With the two TVS diodes (P4KE6.8CA) fitted the fixture still worked. Not measured on the line, not run for long, no chain of fixtures. |
